@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picky plate</title>
+<meta name="claude:search" content="A recipe finder and grocery list for picky eaters who skip most vegetables or only eat them in certain forms, such as blended, powdered or minced in. Set a rule for each vegetable, then browse recipes and common supermarket items marked as fitting, fitting with a swap, or not. Ask Claude for ideas or to rewrite a recipe, and build a shopping list by aisle with search links for Woolworths, Coles and Aldi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#16100e);--ink:light-dark(#1f1613,#f7efe9);--mut:light-dark(#6e5f58,#bcaca4);
+--line:light-dark(#efe3dc,#33261f);--line2:light-dark(#d9c6bb,#55423b);--card:light-dark(#fff,#1f1714);--soft:light-dark(#f8eee8,#261c18);
+--red:light-dark(#d33b25,#a9301f);--redink:light-dark(#b02c19,#ff8b74);--sun:#ffc93c;
+--yes:light-dark(#21733a,#74d487);--yesbg:light-dark(#e7f4ea,#15301c);
+--mid:light-dark(#8f5400,#ffc25a);--midbg:light-dark(#fff2d8,#382a0e);
+--no:light-dark(#b3261e,#ff8a7a);--nobg:light-dark(#fde8e5,#3a1712);
+--focus:light-dark(#1f1613,#ffc93c);
+--f:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--d:"Fraunces",Georgia,"Times New Roman",serif;
+--claude-background:var(--red);--claude-color:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{cursor:pointer}
+
+claude-header{display:block;background:var(--red);color:#fff}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:12px}
+.brand{font:700 26px/1 var(--d);margin:0 10px 0 0;display:flex;align-items:center;gap:10px}
+.brand svg{width:36px;height:36px;flex:none}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px;border-radius:999px}
+nav a:hover{background:rgba(255,255,255,.14)}
+nav a[aria-current=page]{background:var(--sun);color:#2b1a00}
+nav a:focus-visible,.hero :focus-visible{outline-color:#fff}
+.sync{margin-left:auto;font-size:14px;color:rgba(255,255,255,.85)}
+
+.hero{background:var(--red);color:#fff;padding-top:clamp(10px,2vw,22px);padding-bottom:clamp(26px,4vw,46px)}
+h1{font:700 clamp(32px,5vw,50px)/1.05 var(--d);margin:0 0 16px;max-width:22ch}
+.lede{font-size:18px;max-width:62ch;margin:0;color:rgba(255,255,255,.92)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mc{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border-radius:999px;padding:6px 13px 6px 8px;font-weight:600;font-size:15px}
+.mc em{font-style:normal;font-weight:400;opacity:.92}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);display:inline-block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.link{font:inherit;font-weight:600;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px}
+.bar{margin-top:22px;max-width:860px}
+.bt{display:flex;height:18px;border-radius:999px;overflow:hidden;background:rgba(0,0,0,.22)}
+.bt i{display:block;height:100%}
+.bl{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px;font-size:15px;align-items:baseline}
+.bl span{display:inline-flex;align-items:baseline;gap:6px}
+.bl b{font:700 26px/1 var(--d)}
+.bl i{width:11px;height:11px;border-radius:3px;display:inline-block;align-self:center}
+
+main{padding-block:24px 64px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line2);border-radius:12px;padding:9px 12px;min-height:44px}
+.srch{flex:1 1 240px;display:flex}
+.srch input{width:100%}
+textarea{width:100%;resize:vertical;line-height:1.45}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);padding:0 14px;min-height:40px;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--redink)}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;cursor:pointer}
+.tg input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--red)}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px;min-height:44px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#2b1a00}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.65)}
+.btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:default}
+.count{color:var(--mut);margin:6px 0 14px}
+.small{font-size:14px;color:var(--mut);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.rc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;min-height:160px}
+.rc:hover{border-color:var(--line2)}
+.rc.dim{opacity:.6}
+.top-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rn{font:600 21px/1.18 var(--d)}
+.rm{color:var(--mut);font-size:14px}
+.rv{font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:auto;padding-top:6px}
+.vi{display:inline-flex;align-items:center;gap:6px}
+.vi .dot{width:11px;height:11px}
+.vb{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.vb.fits{background:var(--yesbg);color:var(--yes)}
+.vb.tweak{background:var(--midbg);color:var(--mid)}
+.vb.no{background:var(--nobg);color:var(--no)}
+.pill{font-size:13px;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:1px 9px}
+.empty{padding:32px 20px;border:1.5px dashed var(--line2);border-radius:16px;color:var(--mut);text-align:center;grid-column:1/-1}
+.foot{margin-top:28px}
+
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0 32px}
+.vc{border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.vc.st-some{border-color:var(--mid);background:var(--midbg)}
+.vc.st-any{border-color:var(--yes);background:var(--yesbg)}
+.vc.open{grid-column:1/-1}
+.vh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:12px 14px;min-height:58px;border-radius:13px}
+.vh b{font-weight:600}
+.vs{margin-left:auto;font-size:14px;color:var(--mut);text-align:right}
+.st-some .vs{color:var(--mid)}.st-any .vs{color:var(--yes)}
+.ved{padding:2px 14px 16px;display:grid;gap:12px;justify-items:start}
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;width:100%}
+.fm{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.fm input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--red);flex:none}
+.fm small{display:block;color:var(--mut);font-size:13px}
+.more{display:grid;gap:8px;max-width:680px}
+.more label,.lbl{font-weight:600}
+.more label:not(:first-child){margin-top:12px}
+h2.sh{font:600 26px/1.2 var(--d);margin:30px 0 12px}
+h2.sh:first-child{margin-top:4px}
+
+.askp{display:grid;gap:10px;max-width:780px;margin-top:16px;justify-items:start}
+.chip{font:inherit;font-size:15px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px}
+.amsg{min-height:1.5em;margin:16px 0;font-weight:600}
+
+dialog{width:min(900px,calc(100% - 20px));max-height:calc(100% - 20px);border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(25,10,6,.55)}
+.dl{padding:clamp(18px,3.4vw,34px);position:relative}
+.dl h2{font:700 clamp(28px,4.2vw,42px)/1.05 var(--d);margin:4px 0 16px;padding-right:90px}
+.dm{color:var(--mut);margin:0;padding-right:90px}
+.x{position:absolute;top:14px;right:14px}
+.verdict{border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.verdict.fits{background:var(--yesbg)}.verdict.tweak{background:var(--midbg)}.verdict.no{background:var(--nobg)}
+.verdict b{display:block}
+.verdict ul{margin:6px 0 0;padding-left:20px}
+.verdict p{margin:6px 0 0;font-size:15px}
+.why{margin:0 0 16px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}}
+h3{font:600 20px/1.2 var(--d);margin:0 0 8px}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{padding:8px 0;border-bottom:1px solid var(--line)}
+.ing .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-left:4px;white-space:nowrap}
+.ing .tag .dot{width:10px;height:10px}
+.ing li.bd{color:var(--no)}
+.ing li.bd .tag{color:var(--no)}
+.ing s{color:var(--mut)}
+.ing .new{display:block;color:var(--yes);font-weight:600}
+.steps{padding-left:22px;margin:0}
+.steps li{margin-bottom:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.shopcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px 40px;align-items:start}
+@media(max-width:940px){.shopcols{grid-template-columns:minmax(0,1fr)}}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.addrow input{flex:1 1 200px}
+.aisle{font:600 19px/1.2 var(--d);margin:20px 0 4px}
+.sl-list{list-style:none;margin:0;padding:0}
+.li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.lt{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-height:44px;cursor:pointer}
+.lt input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red);flex:none}
+.lt small{display:block;color:var(--mut);font-size:13px}
+.li.done .lt>span{text-decoration:line-through;color:var(--mut)}
+.st{display:flex;flex-wrap:wrap;gap:6px}
+.st a{font-size:14px;font-weight:600;color:var(--redink);text-decoration:none;border:1.5px solid var(--line2);border-radius:999px;padding:0 11px;min-height:40px;display:inline-flex;align-items:center}
+.st a:hover{border-color:var(--redink)}
+.hero .st a{color:#fff;border-color:rgba(255,255,255,.6)}
+.hero .st{margin-top:18px;align-items:center}
+.lx{font:inherit;font-size:14px;background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0 6px}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.ci{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.ci b{font-weight:600;font-size:17px;line-height:1.25}
+.ci .rv{margin-top:0;padding-top:0}
+.ci .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:4px}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+@media(max-width:600px){.sync{flex-basis:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<claude-header>
+<div class="hd band">
+  <p class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#f0d6cd" stroke-width="1.6"/><circle cx="20" cy="22.5" r="7.2" fill="#e0412f"/><ellipse cx="17.6" cy="20.3" rx="2" ry="1.3" fill="#f6836f"/><path d="M20 16.2c-1.2-2.6-3.6-3.4-5.6-2.8 1.6 1.4 3.4 2.3 5.6 2.8zm0 0c1.2-2.6 3.6-3.4 5.6-2.8-1.6 1.4-3.4 2.3-5.6 2.8zm0 0v-3.4" fill="#3e8e4e" stroke="#3e8e4e" stroke-width="1.2" stroke-linecap="round"/></svg>Picky plate</p>
+  <nav id="nav" aria-label="Sections">
+    <a href="#recipes" data-v="recipes">Recipes</a>
+    <a href="#rules" data-v="rules">My veg rules</a>
+    <a href="#shop" data-v="shop">Shopping <span id="shopn"></span></a>
+    <a href="#ask" data-v="ask">Ask Claude</a>
+    <a href="#saved" data-v="saved">Saved <span id="savedn"></span></a>
+  </nav>
+  <span class="sync" id="sync" role="status"></span>
+</div>
+</claude-header>
+
+<section class="hero band">
+  <div class="wrap">
+    <div data-p="recipes">
+      <h1 id="h-rec">Recipes that work for you</h1>
+      <div id="mychips" class="chips"></div>
+      <div id="bar" class="bar"></div>
+    </div>
+    <div data-p="rules" hidden>
+      <h1>How do you eat your vegetables?</h1>
+      <p class="lede">Tap a vegetable to set it. Anything left on never is kept out of your recipes, and swaps are suggested where they work.</p>
+    </div>
+    <div data-p="ask" hidden>
+      <h1>Ask Claude for something you’ll eat</h1>
+      <p class="lede">Ideas follow your veg rules. You can also paste a recipe you found to see whether it works for you, or how to make it work.</p>
+    </div>
+    <div data-p="shop" hidden>
+      <h1>Your shopping list</h1>
+      <p class="lede" id="shoplede"></p>
+      <div class="st"><span>This week’s catalogues and specials:</span>
+        <a href="https://www.woolworths.com.au/shop/catalogue" target="_blank" rel="noopener noreferrer">Woolworths</a>
+        <a href="https://www.coles.com.au/catalogues" target="_blank" rel="noopener noreferrer">Coles</a>
+        <a href="https://www.aldi.com.au/special-buys" target="_blank" rel="noopener noreferrer">Aldi</a>
+      </div>
+    </div>
+    <div data-p="saved" hidden>
+      <h1>Your saved recipes</h1>
+      <p class="lede" id="savedlede"></p>
+    </div>
+  </div>
+</section>
+
+<main class="band">
+<div class="wrap">
+  <section data-p="recipes">
+    <div class="ctl">
+      <label class="srch"><span class="sr">Search recipes</span><input id="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off"></label>
+      <div class="seg" id="meal" role="group" aria-label="Meal">
+        <button data-m="all" aria-pressed="true">All</button><button data-m="breakfast" aria-pressed="false">Breakfast</button><button data-m="lunch" aria-pressed="false">Lunch</button><button data-m="dinner" aria-pressed="false">Dinner</button><button data-m="snack" aria-pressed="false">Snacks</button>
+      </div>
+      <label><span class="sr">Time</span><select id="time"><option value="0">Any time</option><option value="20">20 min or less</option><option value="30">30 min or less</option><option value="45">45 min or less</option><option value="60">1 hour or less</option></select></label>
+    </div>
+    <div class="ctl">
+      <label class="tg"><input type="checkbox" id="hasveg"> Sneaks in veg I eat</label>
+      <label class="tg"><input type="checkbox" id="showno"> Show ones that don’t fit</label>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="list"></div>
+    <p class="small foot">A built-in library of 44 home-cooking recipes. Recipes you save from Claude appear here too.</p>
+  </section>
+
+  <section data-p="rules" hidden>
+    <div class="ctl">
+      <span class="small">Start from</span>
+      <button class="btn" id="preset-classic">Hidden-veg classic</button>
+      <button class="btn" id="preset-none">Everything never</button>
+      <button class="btn" id="undo" disabled>Undo</button>
+    </div>
+    <p class="small">Hidden-veg classic: onion and garlic powdered, blended, minced in or fished out; tomato and squash blended smooth; carrot and celery blended or fished out; potatoes any way.</p>
+    <div class="vgrid" id="vgrid"></div>
+    <div class="more">
+      <label for="likes">Foods you love</label>
+      <textarea id="likes" rows="2" placeholder="e.g. chicken, cheese, pasta, anything crispy, mild spice"></textarea>
+      <p class="small">Claude uses this when suggesting ideas.</p>
+      <label for="avoid">Never include, anywhere</label>
+      <input id="avoid" autocomplete="off" placeholder="e.g. mushrooms, seafood, coconut">
+      <p class="small">Separate with commas. Recipes that mention any of these are marked as not for you.</p>
+    </div>
+  </section>
+
+  <section data-p="ask" hidden>
+    <div class="seg" id="askmode" role="group" aria-label="What to ask">
+      <button data-m="ideas" aria-pressed="true">Get ideas</button><button data-m="check" aria-pressed="false">Check a recipe I found</button>
+    </div>
+    <div class="askp" id="ask-ideas">
+      <label for="aq" class="lbl">What are you in the mood for?</label>
+      <textarea id="aq" rows="3" placeholder="e.g. a cheesy weeknight dinner under 30 minutes"></textarea>
+      <div class="chips" id="aqchips">
+        <button class="chip" data-q="A quick weeknight dinner, 30 minutes or less">Quick weeknight dinner</button>
+        <button class="chip" data-q="Something cheesy and comforting">Cheesy and comforting</button>
+        <button class="chip" data-q="A lunch I can pack for work that is still good cold">Packed lunch</button>
+        <button class="chip" data-q="A filling breakfast">Filling breakfast</button>
+        <button class="chip" data-q="Dinners that sneak in as many vegetables as possible, only in forms I eat">Sneak in more veg</button>
+        <button class="chip" data-q="A crispy snack">Crispy snack</button>
+      </div>
+      <button class="btn pri" id="go-ideas">Get 3 ideas</button>
+    </div>
+    <div class="askp" id="ask-check" hidden>
+      <label for="ap" class="lbl">Paste a recipe’s ingredients and method</label>
+      <textarea id="ap" rows="9" placeholder="Paste from any website or cookbook"></textarea>
+      <button class="btn pri" id="go-check">Check it against my rules</button>
+    </div>
+    <p class="amsg" id="askmsg" role="status"></p>
+    <div class="grid" id="ideas"></div>
+  </section>
+
+  <section data-p="shop" hidden>
+    <div class="shopcols">
+      <div>
+        <h2 class="sh">On your list</h2>
+        <form class="addrow" id="addform"><label class="sr" for="addt">Add an item</label><input id="addt" placeholder="Add an item, e.g. tasty cheese" autocomplete="off" maxlength="120"><button class="btn pri">Add</button></form>
+        <div class="ctl"><button class="btn sm" id="l-copy">Copy list</button><button class="btn sm" id="l-clear">Clear ticked</button><button class="btn sm" id="l-all">Clear all</button><button class="btn sm" id="l-undo" disabled>Undo</button></div>
+        <p class="small" id="lmsg" role="status"></p>
+        <div id="shoplist"></div>
+      </div>
+      <div>
+        <h2 class="sh">Common supermarket items</h2>
+        <div class="ctl">
+          <label class="srch"><span class="sr">Search items</span><input id="cq" type="search" placeholder="Search items" autocomplete="off"></label>
+          <label><span class="sr">Aisle</span><select id="ca"><option value="all">All aisles</option><option value="produce">Fruit and veg</option><option value="meat">Meat and seafood</option><option value="dairy">Dairy, eggs and fridge</option><option value="bakery">Bakery</option><option value="pantry">Pantry</option><option value="spices">Herbs, spices and stock</option><option value="frozen">Freezer</option><option value="snacks">Snacks</option></select></label>
+          <label class="tg"><input type="checkbox" id="cfit"> Only ones I eat</label>
+        </div>
+        <p class="count" id="ccount"></p>
+        <div id="catalog"></div>
+        <p class="small foot">Vegetables shown are what these products usually contain. Brands differ, so check the label. Not affiliated with Woolworths, Coles or Aldi: the store links open a search on each store’s own website.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-p="saved" hidden>
+    <div id="savedlist"></div>
+  </section>
+</div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dl" id="dlgbody"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const mins=t=>t<60?t+' min':Math.floor(t/60)+' hr'+(t%60?' '+t%60+' min':'');
+
+const VEG=[
+['onion','Onion','#a8628f',['onion','shallot','scallion']],
+['garlic','Garlic','#e3d4ae',['garlic']],
+['tomato','Tomato','#e0412f',['tomato','passata','marinara']],
+['bellpepper','Capsicum','#f0a02c',['bell pepper','capsicum','sweet pepper','red pepper','green pepper','pepper']],
+['chili','Chili pepper','#b3202a',['chili pepper','chilli','chili','chile','jalapeño','jalapeno','serrano','habanero']],
+['carrot','Carrot','#ef7f1a',['carrot']],
+['celery','Celery','#93c25b',['celery']],
+['potato','Potato','#c9a063',['potato','hash brown','fries']],
+['sweetpotato','Sweet potato','#d8692c',['sweet potato','yam']],
+['corn','Corn','#f2c22e',['corn','sweetcorn','maize']],
+['peas','Peas','#67ad45',['peas','pea','snow pea','sugar snap']],
+['greenbeans','Green beans','#4c9a3a',['green bean','string bean','french bean']],
+['broccoli','Broccoli','#2f7d3a',['broccoli','broccolini']],
+['cauliflower','Cauliflower','#e6dfcc',['cauliflower']],
+['spinach','Spinach','#2c6a35',['spinach']],
+['kale','Kale','#3f6c48',['kale']],
+['lettuce','Lettuce and salad leaves','#9fcf67',['lettuce','romaine','salad leaves','arugula','rocket','mixed greens']],
+['cabbage','Cabbage','#a9c98c',['cabbage','coleslaw','sauerkraut','bok choy']],
+['zucchini','Zucchini','#4d8a3a',['zucchini','courgette']],
+['eggplant','Eggplant','#5c3a72',['eggplant','aubergine']],
+['mushroom','Mushroom','#a3876f',['mushroom']],
+['cucumber','Cucumber and pickles','#6aa84f',['cucumber','pickle','gherkin']],
+['avocado','Avocado','#6b8f26',['avocado','guacamole']],
+['squash','Pumpkin and squash','#e5892a',['squash','pumpkin','butternut']],
+['leek','Leek','#9cbf78',['leek']],
+['asparagus','Asparagus','#6e9a48',['asparagus']],
+['brussels','Brussels sprouts','#5e8e3a',['brussels','sprout']],
+['beans','Beans and chickpeas','#9b5b3b',['bean','chickpea','lentil','legume']],
+['beet','Beetroot','#9b2348',['beet']],
+['herbs','Fresh herbs','#3e8e4e',['herb','parsley','cilantro','coriander','basil','chive','dill','mint','pesto']]
+];
+const VM=Object.fromEntries(VEG.map(([id,n,c,a])=>[id,{id,n,c,a}]));
+const AL=VEG.flatMap(([id,,,a])=>a.map(x=>[x,id])).sort((p,q)=>q[0].length-p[0].length);
+const FORMS=[
+['powder','Dried or powdered','onion powder, garlic powder','powdered'],
+['blended','Blended or mashed smooth','in a smooth sauce, soup, dip or mash','blended'],
+['minced','Finely minced or grated in','cooked until it melts into the dish','minced in'],
+['strained','Cooked in, then taken out','big pieces simmered for flavour, then removed','fished out'],
+['roasted','Roasted or baked crisp','crispy edges from the oven','roasted'],
+['fried','Fried or battered','fries, rings, fritters','fried'],
+['pieces','Soft cooked pieces','in a stew, stir-fry, or steamed','in pieces'],
+['raw','Raw','salads, salsa, toppings','raw']
+];
+const FM=Object.fromEntries(FORMS.map(f=>[f[0],{k:f[0],l:f[1],e:f[2],s:f[3]}]));
+const MEALS=['breakfast','lunch','dinner','snack'];
+const ORD={fits:0,tweak:1,no:2};
+
+/* Ingredient: a string, or [text, veg, form, optional, swapForm, swapText] */
+const BUILT=[
+{id:'pancakes',n:'Fluffy buttermilk pancakes',m:'breakfast',t:20,sv:4,c:['sweet','quick'],i:['1½ cups (190 g) plain flour','2 tbsp sugar','2 tsp baking powder','½ tsp bicarb soda','¼ tsp salt','1¼ cups (300 ml) buttermilk','1 egg','3 tbsp melted butter, plus more for the pan'],s:['Whisk the flour, sugar, baking powder, bicarb soda and salt in a bowl.','Whisk the buttermilk, egg and melted butter, pour into the dry mix and stir until just combined. A few lumps are fine.','Heat a buttered pan over medium heat and pour in ¼ cup of batter per pancake.','Flip when bubbles pop on top, about 2 minutes, then cook 1 minute more. Serve with butter and syrup.']},
+{id:'french-toast',n:'French toast',m:'breakfast',t:15,sv:2,c:['sweet','quick'],i:['4 thick slices of bread, brioche if you can','2 eggs','½ cup (120 ml) milk','1 tbsp sugar','½ tsp cinnamon','½ tsp vanilla','Butter for the pan'],s:['Whisk the eggs, milk, sugar, cinnamon and vanilla in a shallow dish.','Soak each slice for about 10 seconds a side.','Fry in butter over medium heat, 2 to 3 minutes a side, until golden.','Serve with syrup, powdered sugar or berries.']},
+{id:'frittata',n:'Cheese and crispy potato frittata',m:'breakfast',t:30,sv:4,c:['cheesy','eggs'],i:['8 eggs','½ cup (120 ml) milk','1 cup grated cheddar',['2 medium potatoes, diced small','potato','fried'],['1 small onion, finely diced','onion','minced',1,'powder','½ tsp onion powder'],['1 handful spinach, chopped','spinach','pieces',1],'2 tbsp butter','Salt and pepper'],s:['Heat the oven to 200°C / 400°F.','Fry the potatoes in butter in an oven-safe pan over medium heat until golden and tender, about 12 minutes. Add the onion and spinach, if using, for the last 2 minutes.','Whisk the eggs, milk, half the cheese, salt and pepper. Pour over the potatoes and scatter the rest of the cheese on top.','Cook on the stove for 3 minutes until the edges set, then bake 10 to 12 minutes until puffed and just set in the middle.']},
+{id:'breakfast-burritos',n:'Breakfast burritos',m:'breakfast',t:25,sv:4,c:['eggs','make-ahead'],i:['4 large flour tortillas','6 eggs, beaten','250 g breakfast sausage, casings removed','1 cup grated cheddar',['2 cups frozen hash browns','potato','fried'],['½ cup chunky salsa','tomato','raw',1,'blended','½ cup smooth salsa or hot sauce'],'Salt and pepper'],s:['Fry the hash browns in a little oil until crisp, about 10 minutes. Set aside.','Brown the sausage in the same pan, breaking it up. Push it aside and scramble the eggs next to it until just set.','Warm the tortillas. Fill each with hash browns, sausage, egg and cheese, plus salsa if using.','Roll up tightly and toast seam-side down in the pan for a minute to seal.']},
+{id:'grilled-cheese-soup',n:'Grilled cheese with smooth tomato soup',m:'lunch',t:35,sv:2,c:['cheesy','comfort','soup'],i:[['1 can (400 g) whole tomatoes','tomato','blended'],['1 small onion, roughly chopped','onion','blended',0,'powder','1 tsp onion powder'],['2 garlic cloves','garlic','blended',0,'powder','½ tsp garlic powder'],'2 tbsp butter','1 cup (240 ml) chicken or vegetable stock','¼ cup (60 ml) cream','1 tsp sugar','4 slices bread','Sliced tasty cheese'],s:['Soften the onion and garlic in the butter over medium-low heat for 8 minutes.','Add the tomatoes, stock and sugar and simmer 15 minutes.','Blend until completely smooth, then stir in the cream and season.','Butter the outside of the bread, fill with cheese and toast in a pan until golden and melted. Serve with the soup for dipping.']},
+{id:'quesadillas',n:'Chicken quesadillas',m:'lunch',t:15,sv:2,c:['cheesy','quick'],i:['2 large flour tortillas','1½ cups cooked shredded chicken','1½ cups grated tasty cheese','½ tsp ground cumin',['½ tsp garlic powder','garlic','powder'],['½ capsicum, thinly sliced','bellpepper','pieces',1],'Sour cream to serve'],s:['Toss the chicken with the cumin and garlic powder.','Scatter cheese over half of each tortilla, add the chicken (and pepper, if using), then more cheese. Fold over.','Cook in a dry pan over medium heat, 2 to 3 minutes a side, until crisp and melted.','Cut into wedges and serve with sour cream.']},
+{id:'caesar-wrap',n:'Chicken Caesar wrap',m:'lunch',t:15,sv:2,c:['quick','packed lunch'],i:['2 large tortillas','1½ cups cooked chicken, sliced',['2 cups chopped cos lettuce','lettuce','raw'],'¼ cup Caesar dressing','¼ cup grated Parmesan','½ cup croutons, crushed'],s:['Toss the lettuce, chicken, dressing and Parmesan together.','Pile onto the tortillas, scatter over the croutons and roll up tightly.','Cut in half on the diagonal.']},
+{id:'blt',n:'BLT sandwich',m:'lunch',t:15,sv:2,c:['quick','classic'],i:['6 rashers bacon','4 slices bread, toasted','2 tbsp mayonnaise',['4 lettuce leaves','lettuce','raw'],['1 large tomato, sliced','tomato','raw']],s:['Fry the bacon until crisp.','Spread the toast with mayonnaise.','Layer the lettuce, tomato and bacon between the slices and cut in half.']},
+{id:'greek-salad',n:'Chicken Greek salad',m:'lunch',t:20,sv:2,c:['fresh','packed lunch'],i:['2 cooked chicken breasts, sliced',['1 cos lettuce, chopped','lettuce','raw'],['1 cucumber, chunked','cucumber','raw'],['1 cup cherry tomatoes, halved','tomato','raw'],['¼ red onion, thinly sliced','onion','raw',1],'100 g feta, crumbled','A handful of olives','3 tbsp olive oil and 1 tbsp red wine vinegar'],s:['Whisk the oil and vinegar with a pinch of salt and dried oregano.','Toss the lettuce, cucumber, tomatoes and onion with the dressing.','Top with the chicken, feta and olives.']},
+{id:'butternut-soup',n:'Roasted butternut pumpkin soup',m:'lunch',t:50,sv:4,c:['soup','hidden veg','make-ahead'],i:[['1 butternut pumpkin (about 1 kg), peeled and cubed','squash','blended'],['1 onion, quartered','onion','blended',0,'powder','1 tsp onion powder'],['3 garlic cloves','garlic','blended',0,'powder','1 tsp garlic powder'],'2 tbsp olive oil','3 cups (720 ml) chicken or vegetable stock','½ cup (120 ml) cream','1 tsp smoked paprika','Salt and pepper'],s:['Heat the oven to 200°C / 400°F. Toss the squash, onion and garlic with the oil, paprika and salt and roast 30 to 35 minutes until soft.','Tip everything into a pot with the stock and simmer 5 minutes.','Blend until completely smooth, then stir in the cream and season. Thin with more stock if needed.']},
+{id:'potato-soup',n:'Creamy potato soup',m:'lunch',t:40,sv:4,c:['soup','comfort'],i:[['4 large potatoes, peeled and diced','potato','blended'],['1 leek, sliced and washed','leek','blended',1],['1 onion, chopped','onion','blended',0,'powder','1 tsp onion powder'],['2 garlic cloves','garlic','blended',0,'powder','½ tsp garlic powder'],'3 tbsp butter','4 cups (1 l) chicken stock','½ cup (120 ml) cream','Grated cheddar and crispy bacon to serve'],s:['Soften the onion, leek and garlic in the butter for 10 minutes without browning.','Add the potatoes and stock, bring to a boil and simmer 20 minutes until the potatoes fall apart.','Blend until velvety smooth, stir in the cream and season well.','Top with cheese and bacon.']},
+{id:'chicken-noodle',n:'Chicken noodle soup',m:'lunch',t:45,sv:4,c:['soup','comfort'],i:['2 chicken breasts or 4 thighs','6 cups (1.5 l) chicken stock',['2 carrots, sliced','carrot','pieces',0,'strained','2 carrots in big chunks, lifted out before serving'],['2 celery sticks, sliced','celery','pieces',0,'strained','2 celery sticks in big chunks, lifted out before serving'],['1 onion, diced','onion','pieces',0,'strained','1 onion, halved, lifted out before serving'],'150 g egg noodles','1 bay leaf','Salt and pepper',['Chopped parsley','herbs','raw',1]],s:['Put the chicken, stock, bay leaf and vegetables in a pot. Bring to a boil and simmer 20 minutes.','Lift out the chicken and shred it. If you’re taking the vegetables out, scoop them out now.','Add the noodles and cook until tender, 6 to 8 minutes.','Return the chicken, season, and scatter with parsley if you like.']},
+{id:'muffin-pizzas',n:'English muffin pizzas',m:'lunch',t:15,sv:2,c:['cheesy','quick'],i:['2 English muffins, split',['½ cup smooth pizza sauce','tomato','blended'],'1 cup grated mozzarella','Pepperoni slices','½ tsp dried oregano'],s:['Heat the grill or oven to high.','Toast the muffin halves lightly.','Spread with sauce, top with cheese and pepperoni, and sprinkle with oregano.','Grill or bake 5 to 7 minutes until bubbling and browned.']},
+{id:'corn-chowder',n:'Corn and bacon chowder',m:'lunch',t:35,sv:4,c:['soup','comfort'],i:['4 rashers bacon, chopped',['1 onion, finely diced','onion','minced',0,'powder','1 tsp onion powder'],['3 cups corn kernels','corn','pieces'],['2 potatoes, diced','potato','pieces'],'3 cups (720 ml) chicken stock','1 cup (240 ml) cream','Salt and pepper'],s:['Fry the bacon until crisp, then lift it out and keep the fat.','Soften the onion in the fat, then add the potatoes, corn and stock. Simmer 15 minutes.','Blend about a third of the soup to thicken it, stir in the cream and season.','Serve topped with the bacon.']},
+{id:'chicken-tenders',n:'Crispy baked chicken tenders',m:'dinner',t:30,sv:4,c:['crispy','kid-friendly'],i:['600 g chicken tenders or breast strips','1 cup panko breadcrumbs','½ cup grated Parmesan','2 eggs, beaten','½ cup flour',['1 tsp garlic powder','garlic','powder'],'1 tsp paprika','Salt'],s:['Heat the oven to 220°C / 425°F. Toast the panko in a dry pan until golden, then mix with the Parmesan.','Season the flour with the garlic powder, paprika and salt.','Dip each tender in flour, then egg, then the panko mix. Lay on a rack over a tray.','Bake 15 to 18 minutes until crisp and cooked through. Serve with honey mustard or tomato sauce.']},
+{id:'bolognese',n:'Silky hidden-veg bolognese',m:'dinner',t:60,sv:4,c:['pasta','hidden veg','make-ahead'],i:['500 g beef mince','1 tbsp olive oil',['1 onion, roughly chopped','onion','blended',0,'powder','1 tsp onion powder'],['1 carrot, roughly chopped','carrot','blended',1],['1 celery stick, roughly chopped','celery','blended',1],['2 garlic cloves','garlic','blended',0,'powder','1 tsp garlic powder'],['700 g passata (smooth tomato purée)','tomato','blended'],['2 tbsp tomato paste','tomato','blended'],'½ cup (120 ml) milk','1 tsp sugar','400 g spaghetti','Parmesan to serve'],s:['Blitz the onion, carrot, celery and garlic in a food processor to a fine paste.','Brown the beef in the oil, breaking it up. Add the veg paste and cook 8 minutes until the moisture is gone and it smells sweet.','Stir in the tomato paste, then the passata, milk and sugar. Simmer gently for 30 minutes, stirring now and then.','Cook the spaghetti, toss with the sauce, and serve with Parmesan.']},
+{id:'mac-cheese',n:'Stovetop mac and cheese',m:'dinner',t:20,sv:4,c:['cheesy','comfort','quick'],i:['300 g macaroni','2 tbsp butter','2 tbsp flour','2 cups (480 ml) milk','2 cups grated sharp cheddar','½ tsp mustard powder','Salt and pepper',['½ cup cooked butternut pumpkin, puréed','squash','blended',1]],s:['Cook the macaroni in salted water until just tender. Drain.','Melt the butter, stir in the flour for a minute, then whisk in the milk and simmer until thickened, about 4 minutes.','Off the heat, stir in the cheese, mustard powder and pumpkin purée, if using, until smooth. Season.','Fold in the pasta and serve straight away.']},
+{id:'butter-chicken',n:'Butter chicken',m:'dinner',t:45,sv:4,c:['curry','creamy','mild'],i:['700 g boneless chicken thighs, in bite-size pieces','½ cup plain yogurt','2 tsp garam masala','1 tsp ground cumin','1 tsp mild chili powder',['1 onion, chopped','onion','blended',0,'powder','1 tsp onion powder'],['3 garlic cloves','garlic','blended',0,'powder','1 tsp garlic powder'],'1 tbsp grated ginger',['400 g passata','tomato','blended'],'3 tbsp butter','½ cup (120 ml) cream','1 tsp sugar','Rice or naan to serve'],s:['Mix the chicken with the yogurt, half the garam masala and a pinch of salt. Leave 15 minutes, or overnight.','Melt the butter and cook the onion, garlic and ginger gently for 8 minutes. Add the remaining spices and the passata and simmer 10 minutes.','Blend the sauce until completely smooth and return it to the pan.','Sear the chicken in a hot pan until browned, then simmer it in the sauce for 10 minutes. Stir in the cream and sugar and serve with rice or naan.']},
+{id:'tacos',n:'Beef tacos',m:'dinner',t:25,sv:4,c:['quick'],i:['500 g beef mince','8 taco shells or small tortillas',['1 onion, finely diced','onion','minced',0,'powder','1 tsp onion powder'],['1 tsp garlic powder','garlic','powder'],'2 tsp ground cumin','1 tsp smoked paprika','½ tsp dried oregano','½ cup (120 ml) water','Grated cheese and sour cream',['Shredded lettuce','lettuce','raw',1],['Diced tomato','tomato','raw',1]],s:['Cook the onion in a little oil until very soft, about 6 minutes.','Add the beef and brown it, breaking it up. Stir in the spices and water and simmer until saucy, about 5 minutes.','Warm the shells and fill with the beef, cheese and sour cream, plus lettuce and tomato if you like.']},
+{id:'fried-rice',n:'Chicken fried rice',m:'dinner',t:25,sv:4,c:['quick','leftovers'],i:['3 cups cooked rice, ideally a day old','2 chicken breasts, diced','3 eggs, beaten','3 tbsp soy sauce','1 tsp sesame oil','2 tbsp oil',['2 garlic cloves, minced','garlic','minced',0,'powder','½ tsp garlic powder'],['½ cup frozen peas','peas','pieces',1],['1 carrot, finely diced','carrot','pieces',1],['2 spring onions, sliced','onion','raw',1]],s:['Stir-fry the chicken in the oil over high heat until cooked, then set aside.','Scramble the eggs in the same pan and push them aside. Add the garlic, plus peas and carrot if using, for a minute.','Add the rice and fry, pressing it into the pan, until hot and a little crisp.','Return the chicken, add the soy sauce and sesame oil and toss. Top with spring onion if you like.']},
+{id:'teriyaki',n:'Teriyaki chicken and rice',m:'dinner',t:30,sv:4,c:['sweet','quick'],i:['700 g boneless chicken thighs','½ cup (120 ml) soy sauce','¼ cup (60 ml) mirin','2 tbsp honey','1 tsp grated ginger',['2 garlic cloves, grated','garlic','minced',0,'powder','½ tsp garlic powder'],'1 tsp cornflour mixed with 1 tbsp water','Rice to serve',['Steamed broccoli','broccoli','pieces',1]],s:['Whisk the soy sauce, mirin, honey, ginger and garlic.','Pan-fry the chicken for 6 minutes, flip and cook 5 more.','Pour in the sauce and simmer 2 minutes. Stir in the cornflour mix and cook until glossy and thick.','Slice and serve over rice with the sauce spooned on.']},
+{id:'chili',n:'Smooth-sauce beef chili',m:'dinner',t:70,sv:6,c:['spicy','make-ahead','comfort'],i:['750 g beef mince',['1 onion','onion','blended',0,'powder','1 tsp onion powder'],['1 red capsicum','bellpepper','blended',1],['3 garlic cloves','garlic','blended',0,'powder','1 tsp garlic powder'],['2 cans (800 g) chopped tomatoes','tomato','blended'],['1 can kidney beans, drained','beans','pieces',1],'2 tbsp chili powder','2 tsp ground cumin','1 tsp smoked paprika','1 cup (240 ml) beef stock','Cheese, sour cream and tortilla chips to serve'],s:['Blend the onion, pepper, garlic and tomatoes until completely smooth.','Brown the beef well in a large pot, then stir in the spices for a minute.','Pour in the blended sauce and the stock. Simmer, partly covered, for 45 minutes until thick.','Stir in the beans, if using, for the last 10 minutes. Serve with cheese, sour cream and chips.']},
+{id:'shepherds-pie',n:'Shepherd’s pie',m:'dinner',t:75,sv:6,c:['comfort','make-ahead'],i:['600 g lamb or beef mince',['1 onion, finely diced','onion','minced',0,'powder','1 tsp onion powder'],['1 carrot, finely grated','carrot','minced',1],['2 garlic cloves, minced','garlic','minced',0,'powder','½ tsp garlic powder'],['2 tbsp tomato paste','tomato','blended'],'1 tbsp Worcestershire sauce','1 cup (240 ml) beef stock','1 tbsp flour',['½ cup frozen peas','peas','pieces',1],['1 kg potatoes, mashed with butter and milk','potato','blended'],'1 cup grated cheddar'],s:['Boil the potatoes until tender, then mash with plenty of butter, milk and salt.','Brown the mince. Add the onion, carrot and garlic and cook until soft, about 8 minutes.','Stir in the flour and tomato paste, then the stock and Worcestershire. Simmer 15 minutes until thick, adding the peas if using.','Spread in a baking dish, top with the mash and cheese, and bake at 200°C / 400°F for 25 minutes until golden.']},
+{id:'lemon-chicken',n:'Lemon chicken with crispy potatoes',m:'dinner',t:50,sv:4,c:['crispy','one tray'],i:['8 bone-in chicken thighs',['800 g small potatoes, halved','potato','roasted'],['4 garlic cloves, smashed','garlic','roasted',0,'powder','1 tsp garlic powder'],'1 lemon, halved','3 tbsp olive oil','1 tsp dried thyme','Salt and pepper'],s:['Heat the oven to 220°C / 425°F.','Toss the potatoes and garlic with the oil, thyme, salt and pepper on a large tray. Nestle in the chicken, skin-side up, and season.','Squeeze over the lemon and tuck the halves in.','Roast 40 to 45 minutes until the skin is crisp and the potatoes are golden.']},
+{id:'smash-burgers',n:'Smash burgers and chips',m:'dinner',t:35,sv:4,c:['crispy','classic'],i:['500 g beef mince, rolled into 8 balls','4 burger buns','4 burger cheese slices',['600 g frozen chips','potato','fried'],'Tomato sauce and mustard',['Pickles','cucumber','raw',1],['Thinly sliced onion','onion','pieces',1],['Lettuce','lettuce','raw',1],['Sliced tomato','tomato','raw',1]],s:['Cook the chips in the oven or air fryer until crisp.','Heat a heavy pan until very hot. Add two balls at a time and smash them flat with a spatula. Season.','Cook 2 minutes until crusty, flip, add cheese, and stack two patties per burger.','Serve in toasted buns with sauces and whichever toppings you like.']},
+{id:'beef-broccoli',n:'Beef and broccoli stir-fry',m:'dinner',t:25,sv:4,c:['quick','stir-fry'],i:['500 g flank or rump steak, thinly sliced',['1 large head broccoli, in florets','broccoli','pieces'],['3 garlic cloves, minced','garlic','minced',0,'powder','1 tsp garlic powder'],'3 tbsp oyster sauce','2 tbsp soy sauce','1 tsp sugar','1 tsp cornflour','2 tbsp oil','Rice to serve'],s:['Toss the beef with 1 tbsp of the soy sauce and the cornflour.','Steam or blanch the broccoli for 2 minutes.','Sear the beef in batches in a very hot wok. Add the garlic, broccoli, oyster sauce, remaining soy and sugar with a splash of water.','Toss until glossy and serve over rice.']},
+{id:'chickpea-curry',n:'Sweet potato and chickpea curry',m:'dinner',t:40,sv:4,c:['curry','vegetarian'],i:[['1 onion','onion','blended',0,'powder','1 tsp onion powder'],['3 garlic cloves','garlic','blended',0,'powder','1 tsp garlic powder'],'1 tbsp grated ginger','2 tbsp curry powder',['400 g canned tomatoes','tomato','blended'],'400 ml coconut milk',['2 sweet potatoes, cubed','sweetpotato','pieces'],['1 can chickpeas, drained','beans','pieces'],['2 handfuls spinach','spinach','pieces',1],'Rice to serve'],s:['Blend the onion, garlic, ginger and tomatoes to a smooth sauce.','Fry the curry powder in a little oil for 30 seconds, add the sauce and cook 5 minutes.','Add the coconut milk, sweet potato and chickpeas and simmer 20 minutes until tender.','Stir in the spinach, if using, until wilted. Serve with rice.']},
+{id:'pesto-pasta',n:'Chicken pesto pasta',m:'dinner',t:20,sv:4,c:['pasta','quick'],i:['400 g pasta','2 chicken breasts, sliced',['½ cup basil pesto','herbs','blended'],['1 garlic clove, grated','garlic','minced',1],'½ cup (120 ml) cream','½ cup grated Parmesan'],s:['Cook the pasta in salted water, saving a cup of the water before draining.','Pan-fry the chicken until golden and cooked through.','Lower the heat, add the garlic for a moment, then the pesto and cream.','Toss in the pasta, Parmesan and a splash of pasta water until glossy.']},
+{id:'alfredo',n:'Chicken Alfredo',m:'dinner',t:25,sv:4,c:['pasta','creamy','cheesy'],i:['400 g fettuccine','2 chicken breasts','3 tbsp butter',['2 garlic cloves, minced','garlic','minced',0,'powder','½ tsp garlic powder'],'1½ cups (360 ml) cream','1 cup grated Parmesan','Salt and pepper',['Chopped parsley','herbs','raw',1]],s:['Season and pan-fry the chicken until cooked, then slice.','Cook the pasta.','Melt the butter, add the garlic for 30 seconds, then the cream. Simmer 3 minutes and stir in the Parmesan until smooth.','Toss with the pasta and top with the chicken.']},
+{id:'meatballs',n:'Meatballs in tomato sauce',m:'dinner',t:50,sv:4,c:['comfort','pasta','kid-friendly'],i:['500 g beef or pork mince','½ cup breadcrumbs','1 egg','¼ cup grated Parmesan',['½ onion, finely grated','onion','minced',0,'powder','1 tsp onion powder'],['2 garlic cloves, grated','garlic','minced',0,'powder','½ tsp garlic powder'],['700 g passata','tomato','blended'],'1 tsp sugar','Spaghetti or crusty bread to serve'],s:['Mix the mince, breadcrumbs, egg, Parmesan, grated onion, half the garlic, salt and pepper. Roll into 20 balls.','Brown the meatballs in a little oil, turning, then set aside.','Add the rest of the garlic to the pan, then the passata and sugar. Simmer 5 minutes.','Return the meatballs and simmer 20 minutes until cooked through.']},
+{id:'enchiladas',n:'Cheesy chicken enchiladas',m:'dinner',t:45,sv:4,c:['cheesy'],i:['8 small flour tortillas','3 cups cooked shredded chicken','2 cups grated cheese',['2 cups smooth red enchilada sauce','tomato','blended'],['1 tsp onion powder','onion','powder'],'½ cup sour cream',['Sliced jalapeños','chili','raw',1]],s:['Heat the oven to 190°C / 375°F.','Mix the chicken with the sour cream, onion powder, ½ cup of the sauce and half the cheese.','Roll the filling up in the tortillas and lay them seam-side down in a baking dish.','Pour over the remaining sauce, top with the rest of the cheese, and bake 20 minutes until bubbling.']},
+{id:'honey-salmon',n:'Honey garlic salmon',m:'dinner',t:20,sv:2,c:['fish','quick'],i:['2 salmon fillets','2 tbsp honey','2 tbsp soy sauce','1 tbsp butter',['2 garlic cloves, minced','garlic','minced',0,'powder','½ tsp garlic powder'],'1 tsp lemon juice','Rice to serve'],s:['Season the salmon and sear it skin-side down in a hot pan for 4 minutes.','Flip and cook 2 minutes more.','Add the butter and garlic, then the honey, soy and lemon. Spoon the bubbling glaze over the fish for a minute.','Serve on rice with the glaze.']},
+{id:'baked-potatoes',n:'Loaded baked potatoes',m:'dinner',t:70,sv:4,c:['cheesy','comfort'],i:[['4 large baking potatoes','potato','roasted'],'1 cup grated cheddar','4 rashers bacon, cooked and crumbled','½ cup sour cream','Butter, salt and pepper',['2 spring onions, sliced','onion','raw',1]],s:['Heat the oven to 200°C / 400°F. Rub the potatoes with oil and salt and prick them all over.','Bake straight on the rack for about an hour, until the skin is crisp and the inside soft.','Split, fluff with butter, and top with cheese, bacon and sour cream, plus spring onion if you like.']},
+{id:'carbonara',n:'Spaghetti carbonara',m:'dinner',t:20,sv:2,c:['pasta','quick'],i:['200 g spaghetti','100 g pancetta or bacon, diced','2 eggs plus 1 yolk','½ cup grated Pecorino or Parmesan','Plenty of black pepper'],s:['Cook the spaghetti, saving a cup of the pasta water.','Fry the pancetta until crisp, then take the pan off the heat.','Whisk the eggs, yolk, cheese and pepper.','Toss the hot pasta with the pancetta, then the egg mix and a splash of the water, stirring fast until creamy rather than scrambled.']},
+{id:'cauliflower-cheese',n:'Cauliflower cheese',m:'dinner',t:40,sv:4,c:['cheesy','side'],i:[['1 large cauliflower, in florets','cauliflower','pieces'],'2 tbsp butter','2 tbsp flour','2 cups (480 ml) milk','1½ cups grated cheddar','1 tsp mustard'],s:['Heat the oven to 200°C / 400°F. Boil the cauliflower 5 minutes and drain well.','Melt the butter, stir in the flour, whisk in the milk and simmer until thick. Add most of the cheese and the mustard.','Pour over the cauliflower in a dish, top with the rest of the cheese and bake 20 minutes until golden.']},
+{id:'mushroom-risotto',n:'Mushroom risotto',m:'dinner',t:40,sv:4,c:['creamy','vegetarian'],i:['1½ cups arborio rice','5 cups (1.2 l) hot chicken or vegetable stock',['250 g mushrooms, sliced','mushroom','pieces',0,'minced','250 g mushrooms, blitzed very fine and cooked until dark'],['1 onion, finely diced','onion','minced',0,'powder','1 tsp onion powder'],['2 garlic cloves, minced','garlic','minced',0,'powder','½ tsp garlic powder'],'½ cup (120 ml) white wine','3 tbsp butter','¾ cup grated Parmesan'],s:['Cook the mushrooms in a little butter over high heat until golden and any liquid has gone. Set aside.','Soften the onion and garlic in more butter, add the rice and stir 2 minutes. Pour in the wine.','Add the stock a ladle at a time, stirring, for about 18 minutes until creamy and just tender.','Stir in the mushrooms, Parmesan and the last of the butter. Rest 2 minutes before serving.']},
+{id:'zucchini-muffins',n:'Chocolate zucchini muffins',m:'snack',t:35,sv:12,c:['sweet','hidden veg','baking'],i:['1½ cups (190 g) plain flour','⅓ cup (30 g) cocoa powder','1 tsp bicarb soda','¼ tsp salt','¾ cup (150 g) brown sugar','2 eggs','½ cup (120 ml) oil','1 tsp vanilla',['1½ cups finely grated zucchini, squeezed dry','zucchini','minced'],'¾ cup chocolate chips'],s:['Heat the oven to 180°C / 350°F and line a 12-cup muffin tin.','Grate the zucchini on the fine side of the grater and squeeze it hard in a towel. It melts into the crumb.','Whisk the sugar, eggs, oil and vanilla. Stir in the zucchini, then the flour, cocoa, bicarb soda and salt. Fold in the chocolate chips.','Fill the cups and bake 20 to 22 minutes, until a toothpick comes out clean.']},
+{id:'sweet-potato-fries',n:'Crispy sweet potato fries',m:'snack',t:35,sv:2,c:['crispy','side'],i:[['2 sweet potatoes, cut in thin fries','sweetpotato','roasted'],'1 tbsp cornflour','2 tbsp oil','½ tsp smoked paprika','Salt'],s:['Heat the oven to 220°C / 425°F.','Toss the fries in the cornflour first, then the oil, paprika and salt.','Spread over two trays so they don’t touch.','Bake 25 minutes, flipping halfway, until crisp at the edges.']},
+{id:'onion-rings',n:'Crispy onion rings',m:'snack',t:30,sv:4,c:['crispy','fried'],i:[['2 large onions, cut in thick rings','onion','fried'],'1 cup flour','1 cup (240 ml) cold sparkling water or beer','1 tsp baking powder','1 cup panko','Oil for frying','Salt'],s:['Whisk the flour, baking powder, a pinch of salt and the cold sparkling water into a smooth batter.','Dip each ring in the batter, then the panko.','Fry at 180°C / 350°F in batches for 2 to 3 minutes until deep golden.','Drain on paper and salt straight away.']},
+{id:'guacamole',n:'Guacamole and chips',m:'snack',t:10,sv:4,c:['dip','quick'],i:[['3 ripe avocados','avocado','blended'],'1 lime, juiced','½ tsp salt',['¼ red onion, finely diced','onion','raw',1,'powder','¼ tsp onion powder'],['1 tomato, diced','tomato','raw',1],['Chopped coriander','herbs','raw',1],'Tortilla chips'],s:['Mash the avocados with the lime juice and salt, as smooth as you like.','Fold in the onion, tomato and coriander, if using.','Serve straight away with chips.']},
+{id:'hummus',n:'Smooth hummus',m:'snack',t:10,sv:6,c:['dip','quick'],i:[['1 can chickpeas, drained (keep the liquid)','beans','blended'],'¼ cup tahini','1 lemon, juiced',['1 small garlic clove','garlic','blended',0,'powder','¼ tsp garlic powder'],'2 tbsp olive oil','½ tsp ground cumin','Salt','Pita or crackers'],s:['Blend the tahini and lemon juice for a minute until creamy.','Add the chickpeas, garlic, cumin, salt and a splash of the can liquid.','Blend 2 to 3 minutes, scraping down, until very smooth. Loosen with a little ice water.','Drizzle with olive oil and serve.']},
+{id:'kale-chips',n:'Salt and vinegar kale chips',m:'snack',t:25,sv:2,c:['crispy'],i:[['1 bunch kale, stems removed, torn','kale','roasted'],'1 tbsp olive oil','1 tbsp vinegar','½ tsp flaky salt'],s:['Heat the oven to 150°C / 300°F.','Dry the kale completely, then massage it with the oil, vinegar and salt.','Spread in a single layer and bake 15 to 20 minutes until crisp but still green.']},
+{id:'zucchini-fritters',n:'Cheesy zucchini fritters',m:'snack',t:30,sv:4,c:['crispy','cheesy'],i:[['2 zucchini, coarsely grated and squeezed dry','zucchini','fried'],'1 egg','½ cup flour','½ cup grated Parmesan or feta',['1 spring onion, finely sliced','onion','minced',1],'Oil for frying','Sour cream to serve'],s:['Salt the grated zucchini, leave 10 minutes, then squeeze out as much water as you can.','Mix with the egg, flour, cheese and spring onion, if using.','Fry spoonfuls in oil over medium-high heat, 3 minutes a side, until crisp and golden.','Serve hot with sour cream.']},
+{id:'garlic-bread',n:'Cheesy garlic bread',m:'snack',t:15,sv:4,c:['cheesy','side','quick'],i:['1 baguette, halved lengthways','80 g soft butter',['3 garlic cloves, crushed','garlic','minced',0,'powder','1 tsp garlic powder'],'1 cup grated mozzarella',['1 tbsp chopped parsley','herbs','raw',1]],s:['Heat the oven to 200°C / 400°F.','Mash the butter with the garlic, and parsley if using.','Spread over the bread, top with mozzarella and bake 10 minutes until bubbling.']}
+];
+const BIDS=new Set(BUILT.map(r=>r.id));
+
+/* Common supermarket items by aisle: [name, veg spec]. Spec is "veg:form" pairs; "*" means raw produce you cook however you like. */
+const AISLES=[['produce','Fruit and veg'],['meat','Meat and seafood'],['dairy','Dairy, eggs and fridge'],['bakery','Bakery'],['pantry','Pantry'],['spices','Herbs, spices and stock'],['frozen','Freezer'],['snacks','Snacks']];
+const AN=Object.fromEntries(AISLES);
+const CAT={
+produce:[['Brown onions','onion:*'],['Red onion','onion:*'],['Spring onions','onion:*'],['Garlic','garlic:*'],['Truss tomatoes','tomato:*'],['Cherry tomatoes','tomato:*'],['Red capsicum','bellpepper:*'],['Carrots','carrot:*'],['Celery','celery:*'],['Washed potatoes','potato:*'],['Baby potatoes','potato:*'],['Sweet potato','sweetpotato:*'],['Corn cobs','corn:*'],['Broccoli','broccoli:*'],['Cauliflower','cauliflower:*'],['Baby spinach','spinach:*'],['Cos lettuce','lettuce:*'],['Iceberg lettuce','lettuce:*'],['Zucchini','zucchini:*'],['Mushrooms','mushroom:*'],['Cucumber','cucumber:*'],['Avocado','avocado:*'],['Butternut pumpkin','squash:*'],['Green beans','greenbeans:*'],['Coleslaw kit','cabbage:raw carrot:raw'],['Garden salad bag','lettuce:raw carrot:raw cabbage:raw'],['Fresh coriander','herbs:*'],['Fresh basil','herbs:*'],['Bananas',''],['Apples',''],['Strawberries',''],['Lemons',''],['Limes',''],['Ginger','']],
+meat:[['Chicken breast fillets',''],['Chicken thigh fillets',''],['Chicken tenderloins',''],['Hot roast chicken',''],['Crumbed chicken schnitzel',''],['Beef mince',''],['Pork mince',''],['Lamb mince',''],['Beef rump steak',''],['Beef sausages',''],['Beef rissoles','onion:minced'],['Bacon rashers',''],['Shaved ham',''],['Pepperoni',''],['Salmon fillets',''],['Chicken kiev','garlic:minced herbs:minced']],
+dairy:[['Full cream milk',''],['Thickened cream',''],['Sour cream',''],['Butter',''],['Free range eggs',''],['Grated tasty cheese',''],['Grated mozzarella',''],['Grated parmesan',''],['Cheese slices',''],['Feta',''],['Greek yoghurt',''],['Buttermilk',''],['Hummus dip','beans:blended garlic:blended'],['French onion dip','onion:powder'],['Guacamole dip','avocado:blended onion:minced chili:minced'],['Tzatziki','cucumber:minced garlic:minced'],['Spinach and ricotta ravioli','spinach:minced']],
+bakery:[['White sandwich bread',''],['Wholemeal bread',''],['Bread rolls',''],['Hamburger buns',''],['Wraps',''],['Brioche loaf',''],['Crumpets',''],['English muffins',''],['Naan bread',''],['Pita bread',''],['Garlic bread','garlic:minced herbs:minced']],
+pantry:[['Spaghetti',''],['Penne',''],['Macaroni',''],['Fettuccine',''],['Jasmine rice',''],['Arborio rice',''],['Microwave rice',''],['Egg noodles',''],['Instant noodles, chicken','onion:powder garlic:powder'],['Passata','tomato:blended'],['Tomato paste','tomato:blended'],['Diced tomatoes (canned)','tomato:pieces'],['Pasta sauce, smooth tomato','tomato:blended onion:blended garlic:blended'],['Pasta sauce, chunky vegetable','tomato:pieces onion:pieces bellpepper:pieces mushroom:pieces'],['Basil pesto','herbs:blended garlic:blended'],['Butter chicken simmer sauce','tomato:blended onion:blended garlic:blended'],['Korma curry paste','onion:blended garlic:blended'],['Taco seasoning','onion:powder garlic:powder'],['Taco shells',''],['Salsa (jar)','tomato:pieces onion:pieces chili:pieces'],['Baked beans','beans:pieces tomato:blended'],['Chickpeas (canned)','beans:*'],['Red kidney beans (canned)','beans:*'],['Corn kernels (canned)','corn:pieces'],['Creamed corn (canned)','corn:blended'],['Tomato soup (canned)','tomato:blended onion:blended'],['Pumpkin soup (carton)','squash:blended onion:blended'],['Chicken noodle soup (packet)','onion:powder'],['Coconut milk',''],['Tuna (canned)',''],['Soy sauce',''],['Oyster sauce',''],['Sweet chilli sauce','chili:minced garlic:minced'],['Tomato sauce','tomato:blended'],['BBQ sauce','tomato:blended onion:powder'],['Mayonnaise',''],['Dill pickles','cucumber:raw'],['Gravy granules','onion:powder'],['Honey',''],['Maple syrup',''],['Peanut butter',''],['Vegemite',''],['Strawberry jam',''],['Plain flour',''],['Self-raising flour',''],['Caster sugar',''],['Brown sugar',''],['Cocoa powder',''],['Choc chips',''],['Panko breadcrumbs',''],['Cornflour',''],['Baking powder',''],['Bicarb soda',''],['Rolled oats',''],['Olive oil',''],['Vegetable oil',''],['Tahini','']],
+spices:[['Onion powder','onion:powder'],['Garlic powder','garlic:powder'],['Garlic paste (jar)','garlic:blended'],['Ginger paste',''],['Chicken salt','onion:powder garlic:powder'],['Smoked paprika',''],['Ground cumin',''],['Dried oregano',''],['Dried mixed herbs',''],['Ground cinnamon',''],['Garam masala',''],['Curry powder',''],['Chilli flakes','chili:powder'],['Mustard powder',''],['Bay leaves',''],['Vanilla extract',''],['Sea salt',''],['Black pepper',''],['Chicken stock (carton)','onion:strained carrot:strained celery:strained'],['Vegetable stock (carton)','onion:strained carrot:strained celery:strained'],['Beef stock cubes','onion:powder']],
+frozen:[['Frozen chips','potato:fried'],['Potato gems','potato:fried'],['Hash browns','potato:fried'],['Potato wedges','potato:roasted'],['Sweet potato fries','sweetpotato:roasted'],['Frozen peas','peas:pieces'],['Frozen corn kernels','corn:pieces'],['Frozen mixed vegetables','peas:pieces corn:pieces carrot:pieces greenbeans:pieces'],['Frozen broccoli','broccoli:pieces'],['Frozen spinach','spinach:*'],['Cauliflower rice','cauliflower:minced'],['Chicken nuggets',''],['Fish fingers',''],['Crumbed chicken tenders',''],['Frozen pizza, margherita','tomato:blended'],['Frozen pizza, supreme','tomato:blended onion:pieces bellpepper:pieces mushroom:pieces'],['Frozen garlic bread','garlic:minced herbs:minced'],['Party pies','onion:minced'],['Sausage rolls','onion:minced'],['Spring rolls','cabbage:pieces carrot:pieces'],['Pork dumplings','cabbage:minced onion:minced'],['Puff pastry sheets',''],['Vanilla ice cream',''],['Frozen berries','']],
+snacks:[['Plain potato chips','potato:fried'],['Salt and vinegar chips','potato:fried'],['Vegetable chips','beet:fried sweetpotato:fried'],['Corn chips',''],['Rice crackers',''],['Pretzels',''],['Popcorn',''],['Milk chocolate',''],['Muesli bars',''],['Anzac biscuits','']]
+};
+const ITEMS=Object.entries(CAT).flatMap(([a,l])=>l.map(([n,v],i)=>({id:a+'-'+i,n,a,v:v?v.split(' ').map(s=>s.split(':')):[]})));
+const STORES=[['Woolworths',q=>'https://www.woolworths.com.au/shop/search/products?searchTerm='+encodeURIComponent(q)],['Coles',q=>'https://www.coles.com.au/search/products?q='+encodeURIComponent(q)],['Aldi',q=>'https://www.aldi.com.au/results?q='+encodeURIComponent(q)]];
+
+const PRESET={onion:['powder','blended','minced','strained'],garlic:['powder','blended','minced','strained'],tomato:['blended'],squash:['blended'],carrot:['blended','strained'],celery:['blended','strained'],potato:'any'};
+
+/* ---------- state ---------- */
+const S={rules:{},likes:'',avoid:'',fb:{},saved:{},list:{}};
+const V={view:'recipes',q:'',meal:'all',time:0,hasVeg:false,showNo:false,open:null,askMode:'ideas',ideas:[],cur:null,cq:'',ca:'all',cfit:false};
+const undo=[],lundo=[];
+let AI, DB=null, BASE=null, busy=false, JC=new Map();
+
+const LS='picky-plate:v1', LSI='picky-plate:ideas';
+function cleanRules(o){const r={};if(o&&typeof o==='object')for(const id in VM){const v=o[id];if(v==='any')r[id]='any';else if(Array.isArray(v))r[id]=v.filter(f=>FM[f]);}return r}
+function cleanRecipe(r){
+  if(!r||typeof r!=='object'||typeof r.n!=='string'||!Array.isArray(r.i)||!Array.isArray(r.s))return null;
+  return {id:String(r.id),n:r.n,m:MEALS.includes(r.m)?r.m:'dinner',t:Math.max(1,+r.t||30),sv:Math.max(1,+r.sv||4),c:Array.isArray(r.c)?r.c.filter(x=>typeof x==='string'):[],why:typeof r.why==='string'?r.why:'',
+    i:r.i.filter(g=>typeof g==='string'||(Array.isArray(g)&&typeof g[0]==='string'&&typeof g[1]==='string'&&FM[g[2]])),s:r.s.filter(x=>typeof x==='string'),src:'claude'};
+}
+function cleanSaved(x){
+  if(!x||typeof x!=='object'||typeof x.id!=='string')return null;
+  const o={id:x.id,at:+x.at||0};
+  if(typeof x.rj==='string'){try{const r=cleanRecipe(JSON.parse(x.rj));if(!r)return null;r.id=x.id;o.r=r}catch{return null}}
+  else if(!BIDS.has(x.id))return null;
+  return o;
+}
+function applyPrefs(p){
+  S.rules=cleanRules(p.rules);S.likes=typeof p.likes==='string'?p.likes:'';S.avoid=typeof p.avoid==='string'?p.avoid:'';
+  S.fb={};if(p.fb&&typeof p.fb==='object')for(const k in p.fb)if(p.fb[k]==='love'||p.fb[k]==='nope')S.fb[k]=p.fb[k];
+}
+function cleanItem(x){
+  if(!x||typeof x!=='object'||typeof x.id!=='string'||typeof x.t!=='string')return null;
+  return {id:x.id,t:x.t.slice(0,200),a:AN[x.a]?x.a:'pantry',done:x.done===true,from:typeof x.from==='string'?x.from.slice(0,120):'',at:+x.at||0};
+}
+const storeSaved=x=>x.r?{id:x.id,at:x.at,rj:JSON.stringify(x.r)}:{id:x.id,at:x.at};
+const prefsDoc=()=>({rules:S.rules,likes:S.likes,avoid:S.avoid,fb:S.fb,v:1});
+function loadLocal(){
+  try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){applyPrefs(o);for(const x of Array.isArray(o.saved)?o.saved:[]){const c=cleanSaved(x);if(c)S.saved[c.id]=c}
+    for(const x of Array.isArray(o.list)?o.list:[]){const c=cleanItem(x);if(c)S.list[c.id]=c}}}catch{}
+  try{const a=JSON.parse(localStorage.getItem(LSI)||'[]');if(Array.isArray(a))V.ideas=a.map(cleanRecipe).filter(Boolean).slice(0,24)}catch{}
+}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({...prefsDoc(),saved:Object.values(S.saved).map(storeSaved),list:Object.values(S.list)}))}catch{}}
+function saveIdeas(){try{localStorage.setItem(LSI,JSON.stringify(V.ideas))}catch{}}
+
+const sync=m=>{$('#sync').textContent=m};
+const W={};
+function put(rel,val){
+  saveLocal();if(!BASE)return;
+  const path=BASE+'/'+rel,w=W[path]||(W[path]={busy:false,has:false,val:null});
+  w.val=val;w.has=true;if(!w.busy)pump(path,w);
+}
+async function pump(path,w){
+  w.busy=true;sync('Saving…');
+  while(w.has){const v=w.val;w.has=false;
+    try{if(v===null)await DB.doc(path).delete();else await DB.doc(path).set(v);sync('Saved to your account')}
+    catch(e){sync('Couldn’t save to your account. Kept in this browser.')}}
+  w.busy=false;
+}
+let pt=0;
+function savePrefs(){saveLocal();clearTimeout(pt);pt=setTimeout(()=>put('prefs',prefsDoc()),500)}
+
+/* ---------- rules and judging ---------- */
+function mode(v){const r=S.rules[v];return r==='any'?'any':Array.isArray(r)?'some':'no'}
+function ruleShort(v){const r=S.rules[v];if(r==='any')return 'Any way';if(Array.isArray(r))return r.length?'Only '+r.map(f=>FM[f].s).join(', '):'Pick the ways you eat it';return 'Never'}
+function okF(v,f){const r=S.rules[v];return r==='any'||(Array.isArray(r)&&r.includes(f))}
+const vname=v=>VM[v]?VM[v].n:cap(String(v).replace(/^x:/,''));
+const vcol=v=>VM[v]?VM[v].c:'#9a9a9a';
+const dot=v=>`<i class="dot" style="--c:${vcol(v)}"></i>`;
+function normVeg(x){const s=String(x).toLowerCase().trim();if(VM[s])return s;for(const[a,id]of AL)if(s.includes(a))return id;return 'x:'+s.slice(0,40)}
+function avoidWords(){return S.avoid.split(',').map(s=>s.trim().toLowerCase()).filter(s=>s.length>1)}
+const stem=w=>w.length>3?w.replace(/oes$/,'o').replace(/ies$/,'y').replace(/s$/,''):w;
+const hay=r=>(r.n+' '+r.c.join(' ')+' '+r.i.map(g=>typeof g==='string'?g:g[0]).join(' ')).toLowerCase();
+function judge(r){
+  if(JC.has(r.id))return JC.get(r.id);
+  const good=[],fix=[],drop=[],bad=[];
+  for(const g of r.i){if(typeof g==='string')continue;const[,v,f,o,af]=g;
+    if(okF(v,f))good.push(g);else if(af&&okF(v,af))fix.push(g);else if(o)drop.push(g);else bad.push(g)}
+  const h=hay(r),av=avoidWords().filter(w=>h.includes(w)||h.includes(stem(w)));
+  const j={k:bad.length||av.length?'no':fix.length||drop.length?'tweak':'fits',good,fix,drop,bad,av};
+  JC.set(r.id,j);return j;
+}
+const realVeg=j=>j.good.filter(g=>g[2]!=='powder'&&g[2]!=='strained');
+function badge(j){const n=j.fix.length+j.drop.length;return j.k==='fits'?'Fits you':j.k==='tweak'?`Fits with ${n} ${n>1?'swaps':'swap'}`:'Not for you'}
+function uniqV(list){const seen=new Set();return list.filter(g=>{const k=g[1]+g[2];if(seen.has(k))return false;seen.add(k);return true})}
+function bits(j){
+  let b;
+  if(j.k==='no')b=[...j.av.map(w=>`<span>Mentions ${esc(w)}</span>`),...uniqV(j.bad).map(g=>`<span class="vi">${dot(g[1])}${esc(vname(g[1]))} ${esc(FM[g[2]].s)}</span>`)];
+  else if(j.k==='tweak')b=[...j.fix.map(g=>`<span class="vi">${dot(g[1])}${esc(vname(g[1]))} → ${esc(FM[g[4]].s)}</span>`),...j.drop.map(g=>`<span class="vi">${dot(g[1])}skip ${esc(lc(vname(g[1])))}</span>`)];
+  else{const u=uniqV(j.good);b=u.length?u.map(g=>`<span class="vi">${dot(g[1])}${esc(vname(g[1]))} ${esc(FM[g[2]].s)}</span>`):['<span>No vegetables</span>']}
+  return b.length>4?[...b.slice(0,4),`<span>+${b.length-4} more</span>`]:b;
+}
+function card(r){
+  const j=judge(r),f=S.fb[r.id];
+  return `<button class="rc${f==='nope'?' dim':''}" data-id="${esc(r.id)}"><span class="top-row"><span class="vb ${j.k}">${badge(j)}</span>${f==='love'?'<span class="pill">Loved</span>':S.saved[r.id]?'<span class="pill">Saved</span>':''}${r.src==='claude'?'<span class="pill">From Claude</span>':''}</span><b class="rn">${esc(r.n)}</b><span class="rm">${cap(r.m)} · ${mins(r.t)} · serves ${r.sv}</span><span class="rv">${bits(j).join('')}</span></button>`;
+}
+function pool(){const m=new Map(BUILT.map(r=>[r.id,r]));for(const x of Object.values(S.saved))if(x.r)m.set(x.id,x.r);for(const r of V.ideas)if(!m.has(r.id))m.set(r.id,r);return m}
+const library=()=>[...BUILT,...Object.values(S.saved).filter(x=>x.r).map(x=>x.r)];
+
+/* ---------- views ---------- */
+const VIEWS=['recipes','rules','shop','ask','saved'];
+function show(){
+  const h=location.hash.slice(1);V.view=VIEWS.includes(h)?h:'recipes';
+  document.querySelectorAll('[data-p]').forEach(el=>{el.hidden=el.dataset.p!==V.view});
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===V.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  render();
+}
+function render(){
+  JC=new Map();
+  const n=Object.keys(S.saved).length;$('#savedn').textContent=n?'('+n+')':'';
+  const left=Object.values(S.list).filter(x=>!x.done).length;$('#shopn').textContent=left?'('+left+')':'';
+  if(V.view==='recipes')renderRecipes();else if(V.view==='rules')renderRules();else if(V.view==='shop')renderShop();else if(V.view==='ask')renderAsk();else renderSaved();
+}
+function renderRecipes(){
+  const all=library().filter(r=>S.fb[r.id]!=='nope');
+  const c={fits:0,tweak:0,no:0};for(const r of all)c[judge(r).k]++;
+  const set=VEG.filter(([v])=>mode(v)!=='no');
+  if(!set.length){
+    $('#h-rec').textContent='Tell me which vegetables you’ll eat, and how';
+    $('#mychips').innerHTML='<button class="btn sun" data-go="rules">Set my veg rules</button><button class="btn ghost" data-go="classic">Start from hidden-veg classic</button>';
+  }else{
+    $('#h-rec').textContent=`${c.fits+c.tweak} of ${all.length} recipes work for you`;
+    $('#mychips').innerHTML=set.map(([v,nm])=>`<span class="mc">${dot(v)}${esc(nm)} <em>${esc(lc(ruleShort(v)))}</em></span>`).join('')+'<button class="link" data-go="rules">Edit rules</button>';
+  }
+  const tot=all.length||1;
+  $('#bar').innerHTML=`<div class="bt" aria-hidden="true"><i style="width:${c.fits/tot*100}%;background:var(--sun)"></i><i style="width:${c.tweak/tot*100}%;background:rgba(255,255,255,.78)"></i></div><div class="bl"><span><i style="background:var(--sun)"></i><b>${c.fits}</b>fit as written</span><span><i style="background:rgba(255,255,255,.78)"></i><b>${c.tweak}</b>fit with a swap</span><span><i style="background:rgba(0,0,0,.3)"></i><b>${c.no}</b>don’t fit</span></div>`;
+  const q=V.q.trim().toLowerCase();
+  const rows=all.filter(r=>{const j=judge(r);
+    if(!V.showNo&&j.k==='no')return false;if(V.meal!=='all'&&r.m!==V.meal)return false;if(V.time&&r.t>V.time)return false;
+    if(V.hasVeg&&!realVeg(j).length)return false;if(q&&!hay(r).includes(q))return false;return true});
+  rows.sort((a,b)=>ORD[judge(a).k]-ORD[judge(b).k]||(S.fb[b.id]==='love')-(S.fb[a.id]==='love')||a.t-b.t);
+  $('#list').innerHTML=rows.map(card).join('')||`<p class="empty">Nothing matches these filters.${!V.showNo&&c.no?' Try “Show ones that don’t fit”, or ask Claude for ideas.':''}</p>`;
+  const hidden=all.filter(r=>judge(r).k==='no').length;
+  $('#count').textContent=`Showing ${rows.length} ${rows.length===1?'recipe':'recipes'}`+(!V.showNo&&hidden?`, ${hidden} hidden because they don’t fit`:'')+'.';
+}
+function editor(v,m){
+  const r=S.rules[v],nm=VM[v].n;
+  return `<div class="ved"><div class="seg" role="group" aria-label="How you eat ${esc(lc(nm))}">${[['no','Never'],['some','Only as…'],['any','Any way']].map(([k,l])=>`<button id="vm-${v}-${k}" data-mode="${k}" data-v="${v}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>`+
+  (m==='some'?`<p class="small">Tick every way you’ll eat ${esc(lc(nm))}.</p><div class="forms">${FORMS.map(([f,l,e])=>`<label class="fm"><input type="checkbox" id="vf-${v}-${f}" data-v="${v}" data-f="${f}"${r.includes(f)?' checked':''}><span><b>${l}</b><small>${e}</small></span></label>`).join('')}</div>`:'')+'</div>';
+}
+function renderRules(){
+  const fid=document.activeElement&&document.activeElement.id;
+  $('#vgrid').innerHTML=VEG.map(([v,nm,c])=>{const m=mode(v),open=V.open===v;
+    return `<div class="vc st-${m}${open?' open':''}"><button class="vh" id="vh-${v}" data-v="${v}" aria-expanded="${open}"><i class="dot" style="--c:${c}"></i><b>${nm}</b><span class="vs">${esc(ruleShort(v))}</span></button>${open?editor(v,m):''}</div>`}).join('');
+  $('#undo').disabled=!undo.length;
+  if(fid&&/^v[hmf]-/.test(fid)){const el=document.getElementById(fid);if(el)el.focus()}
+}
+function renderAsk(){
+  document.querySelectorAll('#askmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===V.askMode));
+  $('#ask-ideas').hidden=V.askMode!=='ideas';$('#ask-check').hidden=V.askMode!=='check';
+  const on=!!AI;
+  $('#go-ideas').disabled=$('#go-check').disabled=!on||busy;
+  if(!busy){const m=$('#askmsg');if(AI===undefined&&!m.dataset.done)m.textContent='Connecting to Claude…';else if(AI===null)m.textContent='Asking Claude isn’t available in this view. Your rules and the built-in recipes still work.';else if(!m.dataset.done)m.textContent=''}
+  $('#ideas').innerHTML=V.ideas.map(card).join('');
+}
+function renderSaved(){
+  const P=pool(),loved=[],kept=[],nope=[];
+  for(const[id,r]of P){const f=S.fb[id];if(f==='love')loved.push(r);else if(f==='nope')nope.push(r);else if(S.saved[id])kept.push(r)}
+  const by=(a,b)=>((S.saved[b.id]||{}).at||0)-((S.saved[a.id]||{}).at||0);
+  const sec=(t,a)=>a.length?`<h2 class="sh">${t}</h2><div class="grid">${a.sort(by).map(card).join('')}</div>`:'';
+  $('#savedlede').textContent=`${Object.keys(S.saved).length} saved, ${loved.length} loved. Open any recipe to save it or say how it went.`;
+  $('#savedlist').innerHTML=(sec('Loved',loved)+sec('Saved',kept)+sec('Not for me',nope))||'<div class="grid"><p class="empty">Nothing saved yet. Open a recipe and tap Save, or mark one Loved it after you cook it.</p></div>';
+}
+
+/* ---------- shopping ---------- */
+const RX=[['frozen',/\bfrozen\b/],['meat',/\b(chicken|beef|mince|lamb|pork|bacon|sausages?|salmon|pancetta|steak|pepperoni|ham|fish|prawns?|tuna)\b/],['dairy',/\b(milk|cream|cheese|cheddar|parmesan|pecorino|mozzarella|feta|butter|yogh?urt|eggs?|yolk|buttermilk|ricotta)\b/],['snacks',/\b(chips|crackers|chocolate|choc)\b/],['bakery',/\b(bread|buns?|tortillas?|baguette|muffins?|wraps?|naan|pita|brioche|taco shells?|rolls?|crumpets?)\b/],['produce',/\b(lemons?|limes?|ginger|bananas?|apples?|berries|strawberries)\b/],['spices',/\b(powder|cumin|paprika|oregano|thyme|cinnamon|garam masala|curry|salt|pepper|stock|bay leaf|vanilla|flakes)\b/]];
+const PANTRY=/\b(cans?|canned|tins?|jar|passata|paste|sauce|pesto|flour|sugar|rice|pasta|spaghetti|macaroni|fettuccine|penne|noodles|oil|honey|vinegar|mirin|soy|tahini|panko|breadcrumbs|croutons|coconut milk|oats|cocoa|mustard|mayonnaise|dressing|salsa|chickpeas|beans|syrup|cornflour|bicarb|baking|pickles|jam)\b/;
+function aisleOf(t,veg){
+  const s=t.toLowerCase(),c=ITEMS.find(i=>i.n.toLowerCase()===s.trim());if(c)return c.a;
+  if(/\bfrozen\b/.test(s))return 'frozen';
+  if(veg===undefined)veg=AL.some(([a])=>a!=='pepper'&&new RegExp('\\b'+a).test(s))&&!RX[1][1].test(s);
+  if(veg)return /\bpowder\b/.test(s)?'spices':PANTRY.test(s)?'pantry':'produce';
+  for(const[a,r]of RX)if(r.test(s))return a;
+  return 'pantry';
+}
+function term(t){
+  let s=t.toLowerCase().replace(/\(.*?\)/g,' ').split(',')[0].split(/\b(?:or|to serve|for|plus)\b/)[0].replace(/^[\s\d½¼¾⅓⅔.\/-]+/,''),p;
+  do{p=s;s=s.replace(/^\s*(?:[\d½¼¾⅓⅔.\/-]+|g|kg|ml|l|tbsp|tsp|cups?|cans?|tins?|jars?|handfuls?|bunch(?:es)?|heads?|pinch|slices?|rashers?|sticks?|cloves?|large|small|medium|thick|thin|plenty|about|of|a|an|grated|chopped|sliced|diced|melted|shredded|cooked|crushed|fresh|finely|roughly|thinly|hot|cold|ripe|whole|soft|smooth|chunky)\b\s*/,'')}while(s!==p);
+  return s.trim().slice(0,50)||t.slice(0,50);
+}
+const links=q=>`<span class="st">${STORES.map(([n,f])=>`<a href="${esc(f(q))}" target="_blank" rel="noopener noreferrer" aria-label="Search ${n} for ${esc(q)}">${n}</a>`).join('')}</span>`;
+function addItems(arr){
+  const now=Date.now();let k=0;
+  for(const x of arr){k++;const id='l'+now.toString(36)+k+Math.random().toString(36).slice(2,5);
+    const it={id,t:x.t.slice(0,200),a:AN[x.a]?x.a:'pantry',done:false,from:(x.from||'').slice(0,120),at:now+k};S.list[id]=it;put('lists/shop/'+id,it)}
+  return k;
+}
+function removeItems(ids){
+  const gone=ids.map(id=>S.list[id]).filter(Boolean);if(!gone.length)return;
+  lundo.push(gone);if(lundo.length>20)lundo.shift();
+  for(const x of gone){delete S.list[x.id];put('lists/shop/'+x.id,null)}
+}
+function recipeToList(r){
+  const j=judge(r);
+  return r.i.filter(g=>!j.drop.includes(g)).map(g=>{
+    if(typeof g==='string')return {t:g,a:aisleOf(g,false),from:r.n};
+    const fx=j.fix.includes(g),t=fx?g[5]:g[0];return {t,a:aisleOf(t,true),from:r.n};
+  });
+}
+function judgeItem(it){
+  const h=it.n.toLowerCase(),av=avoidWords().filter(w=>h.includes(w)||h.includes(stem(w)));
+  let k='fits';const notes=av.length?[[null,'Mentions '+av.join(', ')]]:[];if(av.length)k='no';
+  for(const[v,f]of it.v){const m=mode(v),nm=vname(v);
+    if(f==='*'){
+      if(m==='any')notes.push([v,'You eat it any way']);
+      else if(m==='some'&&S.rules[v].length){if(k==='fits')k='tweak';notes.push([v,ruleShort(v)])}
+      else{k='no';notes.push([v,'You don’t eat '+lc(nm)])}
+    }else if(okF(v,f))notes.push([v,nm+' '+FM[f].s]);
+    else{k='no';notes.push([v,nm+' '+FM[f].s])}
+  }
+  if(!notes.length)notes.push([null,'No vegetables']);
+  return {k,notes};
+}
+function renderShop(){
+  const fid=document.activeElement&&document.activeElement.id;
+  const L=Object.values(S.list),left=L.filter(x=>!x.done).length;
+  $('#shoplede').textContent=(L.length?`${left} to get${L.length-left?`, ${L.length-left} ticked off`:''}. `:'Add a recipe’s ingredients, with your swaps already made, or pick from common supermarket items. ')+'Every item links to a search at Woolworths, Coles and Aldi.';
+  $('#shoplist').innerHTML=L.length?AISLES.map(([a,label])=>{const xs=L.filter(x=>x.a===a).sort((p,q)=>p.done-q.done||p.at-q.at);
+    return xs.length?`<h3 class="aisle">${label}</h3><ul class="sl-list">${xs.map(x=>`<li class="li${x.done?' done':''}"><label class="lt"><input type="checkbox" id="lc-${esc(x.id)}" data-lid="${esc(x.id)}"${x.done?' checked':''}><span>${esc(x.t)}${x.from?`<small>for ${esc(x.from)}</small>`:''}</span></label>${x.done?'':links(term(x.t))}<button class="lx" data-del="${esc(x.id)}">Remove</button></li>`).join('')}</ul>`:''}).join('')
+    :'<p class="empty">Your list is empty. Open a recipe and tap Add to shopping list, or add common items.</p>';
+  $('#l-undo').disabled=!lundo.length;$('#l-copy').disabled=$('#l-all').disabled=!L.length;$('#l-clear').disabled=!L.some(x=>x.done);
+  renderCatalog();
+  if(fid&&/^lc-/.test(fid)){const el=document.getElementById(fid);if(el)el.focus()}
+}
+function renderCatalog(){
+  const q=V.cq.trim().toLowerCase(),on=new Set(Object.values(S.list).filter(x=>!x.done).map(x=>x.t.toLowerCase()));
+  const rows=ITEMS.filter(it=>(V.ca==='all'||it.a===V.ca)&&(!q||it.n.toLowerCase().includes(q))).map(it=>[it,judgeItem(it)]).filter(([,j])=>!V.cfit||j.k!=='no');
+  const lbl={fits:'Fits you',tweak:'Some ways',no:'Not for you'};
+  $('#catalog').innerHTML=AISLES.map(([a,label])=>{const xs=rows.filter(([it])=>it.a===a);
+    return xs.length?`<h3 class="aisle">${label}</h3><div class="cat">${xs.map(([it,j])=>`<div class="ci"><span class="vb ${j.k}">${lbl[j.k]}</span><b>${esc(it.n)}</b><span class="rv">${j.notes.map(([v,t])=>`<span class="vi">${v?dot(v):''}${esc(t)}</span>`).join('')}</span><span class="row">${on.has(it.n.toLowerCase())?'<button class="btn sm" disabled>On your list</button>':`<button class="btn sm" data-add="${it.id}">Add to list</button>`}${links(it.n.replace(/\(.*?\)/g,'').replace(/,/g,'').replace(/\s+/g,' ').trim())}</span></div>`).join('')}</div>`:''}).join('')||'<p class="empty">No items match.</p>';
+  $('#ccount').textContent=`${rows.length} of ${ITEMS.length} items`;
+}
+function listText(){
+  const L=Object.values(S.list).filter(x=>!x.done);
+  return AISLES.map(([a,label])=>{const xs=L.filter(x=>x.a===a).sort((p,q)=>p.at-q.at);return xs.length?label+'\n'+xs.map(x=>'- '+x.t).join('\n'):''}).filter(Boolean).join('\n\n');
+}
+
+/* ---------- recipe dialog ---------- */
+const dlg=$('#dlg');
+function swapLines(j){return[...j.fix.map(g=>`Use ${g[5]} instead of ${lc(g[0])}.`),...j.drop.map(g=>`Leave out the ${lc(vname(g[1]))}.`)]}
+function verdictHtml(j){
+  if(j.k==='fits')return `<b>Fits you as written.</b><p>${j.good.length?'Every vegetable is in a form you eat.':'No vegetables in this one.'}</p>`;
+  const sw=swapLines(j);
+  if(j.k==='tweak')return `<b>Fits you with ${sw.length} ${sw.length>1?'swaps':'swap'}.</b><ul>${sw.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p>Put each swap in wherever the recipe uses the original.</p>`;
+  const L=[...j.av.map(w=>`Mentions “${w}”, which you never want.`),...uniqV(j.bad).map(g=>`${vname(g[1])}, ${lc(FM[g[2]].l)}. You eat it: ${lc(ruleShort(g[1]))}.`)];
+  return `<b>Doesn’t fit as written.</b><ul>${L.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${sw.length?`<p>Also: ${esc(sw.join(' '))}</p>`:''}${AI?'<p>Claude can rewrite it to fit your rules.</p>':''}`;
+}
+function ingHtml(g,j){
+  if(typeof g==='string')return `<li>${esc(g)}</li>`;
+  const[t,v,f,,af,at]=g,tag=`${dot(v)}${esc(lc(vname(v)))} · ${esc(FM[f].s)}`;
+  if(j.fix.includes(g))return `<li><s>${esc(t)}</s><span class="new">${esc(at)}</span></li>`;
+  if(j.drop.includes(g))return `<li><s>${esc(t)}</s> <span class="tag">leave out</span></li>`;
+  if(j.bad.includes(g))return `<li class="bd">${esc(t)} <span class="tag">${tag} · not for you</span></li>`;
+  return `<li>${esc(t)} <span class="tag">${tag}</span></li>`;
+}
+function renderDlg(msg){
+  JC=new Map();
+  const r=pool().get(V.cur);if(!r){dlg.close();return}
+  const j=judge(r),f=S.fb[r.id],sv=!!S.saved[r.id];
+  $('#dlgbody').innerHTML=`<button class="btn x" data-a="close">Close</button>
+  <p class="dm">${cap(r.m)} · ${mins(r.t)} · serves ${r.sv}${r.src==='claude'?' · from Claude':''}</p>
+  <h2 id="dlg-title">${esc(r.n)}</h2>
+  <div class="verdict ${j.k}">${verdictHtml(j)}</div>
+  ${r.why?`<p class="why">${esc(r.why)}</p>`:''}
+  <div class="cols"><div><h3>Ingredients</h3><ul class="ing">${r.i.map(g=>ingHtml(g,j)).join('')}</ul></div><div><h3>Method</h3><ol class="steps">${r.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>
+  <div class="acts">
+    <button class="btn" data-a="save" aria-pressed="${sv}">${sv?'Saved':'Save'}</button>
+    <button class="btn" data-a="love" aria-pressed="${f==='love'}">Loved it</button>
+    <button class="btn" data-a="nope" aria-pressed="${f==='nope'}">Not for me</button>
+    ${AI&&j.k!=='fits'?`<button class="btn pri" data-a="fit"${busy?' disabled':''}>Make it fit with Claude</button>`:''}
+    <button class="btn" data-a="shop">Add to shopping list</button>
+    <button class="btn" data-a="copy">Copy recipe</button>
+  </div>
+  <p class="amsg" id="dmsg" role="status">${esc(msg||'')}</p>`;
+}
+function openRecipe(id){V.cur=id;renderDlg();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function plain(r){
+  const j=judge(r);
+  const ing=r.i.filter(g=>!j.drop.includes(g)).map(g=>'- '+(typeof g==='string'?g:j.fix.includes(g)?g[5]:g[0]));
+  return `${r.n}\n${cap(r.m)} · ${mins(r.t)} · serves ${r.sv}\n\nIngredients\n${ing.join('\n')}\n\nMethod\n${r.s.map((s,i)=>`${i+1}. ${s}`).join('\n')}`+(j.fix.length||j.drop.length?`\n\nSwaps: ${swapLines(j).join(' ')}`:'');
+}
+function toggleSave(r){
+  if(S.saved[r.id]){delete S.saved[r.id];put('lists/saved/'+r.id,null)}
+  else{const x={id:r.id,at:Date.now()};if(r.src==='claude')x.r=r;S.saved[r.id]=x;put('lists/saved/'+r.id,storeSaved(x))}
+}
+function setFb(r,a){
+  if(S.fb[r.id]===a)delete S.fb[r.id];else S.fb[r.id]=a;
+  if(S.fb[r.id]==='love'&&!S.saved[r.id])toggleSave(r);
+  savePrefs();
+}
+dlg.addEventListener('click',e=>{
+  if(e.target===dlg){dlg.close();return}
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=b.dataset.a,r=pool().get(V.cur);
+  if(a==='close'||!r){dlg.close();return}
+  if(a==='copy'){
+    const t=b.textContent;
+    try{navigator.clipboard.writeText(plain(r)).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy is blocked here'})}catch{b.textContent='Copy is blocked here'}
+    setTimeout(()=>{b.textContent=t},2200);return;
+  }
+  if(a==='fit'){adapt(r);return}
+  if(a==='shop'){const n=addItems(recipeToList(r));renderDlg(`Added ${n} items to your shopping list, with your swaps made.`);return}
+  if(a==='save')toggleSave(r);
+  if(a==='love'||a==='nope')setFb(r,a);
+  renderDlg();
+});
+dlg.addEventListener('close',()=>render());
+
+/* ---------- Claude ---------- */
+const FKEYS=FORMS.map(f=>f[0]);
+function brief(){
+  const rl=VEG.map(([v,n])=>{const r=S.rules[v];return `- ${n}: ${r==='any'?'any way':Array.isArray(r)&&r.length?'only '+r.map(f=>FM[f].l.toLowerCase()).join('; '):'never'}`}).join('\n');
+  const P=pool(),names=k=>Object.keys(S.fb).filter(id=>S.fb[id]===k&&P.has(id)).map(id=>P.get(id).n).slice(0,15).join('; ');
+  const lv=names('love'),np=names('nope'),av=avoidWords().join(', ');
+  return `You are helping someone who doesn't eat most vegetables, and eats some only in certain forms. Their rule for each vegetable:\n${rl}\nAny vegetable not on this list counts as never.\nThey live in Australia and shop at Woolworths, Coles and Aldi, so use ingredients those stores stock, Australian names (capsicum, coriander, mince, cornflour, tasty cheese) and metric measures.\n\nForms, with the key to use for each:\n${FORMS.map(f=>`- ${f[0]}: ${f[1].toLowerCase()} (${f[2]})`).join('\n')}\n`+
+    (S.likes.trim()?`\nFoods they love: ${S.likes.trim()}`:'')+(av?`\nNever include, anywhere: ${av}`:'')+(lv?`\nRecipes they loved: ${lv}`:'')+(np?`\nRecipes they didn't like: ${np}`:'')+'\n';
+}
+const SHAPE=`Reply with JSON only, no prose and no code fence, in this shape:
+{"recipes":[{"name":"...","meal":"breakfast|lunch|dinner|snack","minutes":30,"serves":4,"tags":["two to four short tags"],"why":"one sentence for them","ingredients":[{"text":"400 g spaghetti"},{"text":"1 onion, blended into the sauce","veg":"onion","form":"blended","optional":false}],"steps":["..."]}]}
+Give "veg" and "form" on every ingredient that is a vegetable, legume or fresh herb. Use these veg keys: ${VEG.map(v=>v[0]).join(', ')}, or the plain name of any other vegetable. Do not tag spices, dried herbs, ginger, fruit, grains, dairy or meat. "form" is one of ${FKEYS.join(', ')}, and describes how the vegetable is when the dish is eaten. Set "optional" true only for garnishes or extras the dish works without.`;
+function promptFor(kind,x){
+  if(kind==='ideas')return `${brief()}\nTask: suggest 3 different recipes for this request: "${x||'a few dinners they would enjoy'}". Every vegetable must be in a form their rules allow; never use a vegetable set to never, not even as a garnish. Hidden vegetables in allowed forms are welcome. Use 6 to 12 ingredients and 4 to 7 short steps, and say in the steps exactly when to blend, mince or remove vegetables so they disappear. In "why", say in one sentence how it fits their rules.\n\n${SHAPE}`;
+  if(kind==='check')return `${brief()}\nTask: transcribe the recipe below into the JSON shape exactly as written, without changing or fixing it, as one recipe. Tag every vegetable with the form it is in when eaten. In "why", note anything about the vegetables they should know. If the text has no recipe in it, reply {"recipes":[]}.\n\nRecipe text:\n"""\n${x}\n"""\n\n${SHAPE}`;
+  return `${brief()}\nTask: rewrite this recipe so it fits their rules while staying recognisably the same dish. Blend, mince, powder or remove vegetables, or swap them for ones they eat, and adjust the steps to match. Keep the name close to the original. In "why", say in one sentence what you changed. Return one recipe.\n\nRecipe:\n${JSON.stringify({name:x.n,serves:x.sv,minutes:x.t,ingredients:x.i.map(g=>typeof g==='string'?g:g[0]),steps:x.s})}\n\n${SHAPE}`;
+}
+const txt=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
+function fromAI(o){
+  if(!o||typeof o!=='object')return null;const n=txt(o.name,120);if(!n)return null;
+  const i=(Array.isArray(o.ingredients)?o.ingredients:[]).slice(0,30).map(x=>{
+    if(typeof x==='string')return txt(x,200);if(!x||typeof x!=='object')return '';
+    const t=txt(x.text,200);if(!t)return '';if(!x.veg)return t;
+    return [t,normVeg(x.veg),FM[x.form]?x.form:'pieces',x.optional===true?1:0];
+  }).filter(g=>g&&g.length);
+  const s=(Array.isArray(o.steps)?o.steps:[]).slice(0,15).map(x=>txt(x,600)).filter(Boolean);
+  if(!i.length||!s.length)return null;
+  const num=(v,lo,hi,d)=>{v=Math.round(+v);return v>=lo&&v<=hi?v:d};
+  return {id:'c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),n,m:MEALS.includes(o.meal)?o.meal:'dinner',t:num(o.minutes,1,600,30),sv:num(o.serves,1,24,4),
+    c:(Array.isArray(o.tags)?o.tags:[]).slice(0,4).map(x=>txt(x,24)).filter(Boolean),why:txt(o.why,300),i,s,src:'claude'};
+}
+function parseJ(s){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw{message:'Claude’s answer couldn’t be read. Try again.'};return JSON.parse(s.slice(a,b+1))}
+async function askJSON(p){
+  let v;
+  if(typeof AI.json==='function')v=await AI.json(p,{modelTier:'default',cache:false});
+  else{const r=await AI(p,{modelTier:'default',cache:false});v=r&&r.text}
+  if(typeof v==='string')v=parseJ(v);
+  const arr=Array.isArray(v)?v:v&&Array.isArray(v.recipes)?v.recipes:[];
+  return arr.map(fromAI).filter(Boolean).slice(0,5);
+}
+function errText(e){
+  if(e&&e.code==='not_granted'){AI=null;return 'Asking Claude isn’t allowed for this page.'}
+  if(e&&e.code==='rate_limited')return 'Claude is busy right now. Try again in a minute.';
+  return 'Something went wrong asking Claude'+(e&&e.message?': '+e.message:'.');
+}
+function ticker(el,label){const t0=Date.now();el.textContent=label+'…';return setInterval(()=>{el.textContent=`${label}… ${Math.round((Date.now()-t0)/1000)}s`},1000)}
+async function runAsk(kind){
+  if(!AI||busy)return;
+  const x=(kind==='ideas'?$('#aq'):$('#ap')).value.trim();
+  const m=$('#askmsg');
+  if(kind==='check'&&x.length<20){m.textContent='Paste a recipe first.';m.dataset.done=1;return}
+  busy=true;renderAsk();m.dataset.done=1;
+  const tk=ticker(m,kind==='check'?'Claude is reading the recipe':'Claude is cooking up ideas');
+  try{
+    const rs=await askJSON(promptFor(kind,x));
+    if(!rs.length)throw{message:kind==='check'?'no recipe found in that text.':'no recipes came back. Try rephrasing.'};
+    V.ideas=[...rs,...V.ideas].slice(0,24);saveIdeas();
+    clearInterval(tk);
+    m.textContent=kind==='check'?'Checked. Here’s how it stacks up.':`Here are ${rs.length} ideas. Open one to see the recipe.`;
+    if(kind==='check')openRecipe(rs[0].id);
+  }catch(e){clearInterval(tk);m.textContent=errText(e)}
+  finally{busy=false;renderAsk()}
+}
+async function adapt(r){
+  if(!AI||busy)return;
+  busy=true;renderDlg();const m=$('#dmsg');const tk=ticker(m,'Claude is reworking this recipe');
+  let msg='';
+  try{const rs=await askJSON(promptFor('adapt',r));if(!rs.length)throw{message:'no recipe came back. Try again.'};
+    const nr=rs[0];V.ideas=[nr,...V.ideas].slice(0,24);saveIdeas();V.cur=nr.id;msg='Rewritten by Claude. Save it to keep it.'}
+  catch(e){msg=errText(e)}
+  finally{clearInterval(tk);busy=false;if(dlg.open)renderDlg(msg)}
+}
+
+/* ---------- events ---------- */
+$('#q').addEventListener('input',e=>{V.q=e.target.value;render()});
+$('#meal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.meal=b.dataset.m;document.querySelectorAll('#meal button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#time').addEventListener('change',e=>{V.time=+e.target.value;render()});
+$('#hasveg').addEventListener('change',e=>{V.hasVeg=e.target.checked;render()});
+$('#showno').addEventListener('change',e=>{V.showNo=e.target.checked;render()});
+for(const s of['#list','#ideas','#savedlist'])$(s).addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)openRecipe(b.dataset.id)});
+function pushUndo(){undo.push(JSON.stringify(S.rules));if(undo.length>40)undo.shift()}
+function setRules(r){pushUndo();S.rules=r;savePrefs();render()}
+$('#mychips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='classic')setRules(cleanRules(PRESET));else location.hash='rules'});
+$('#preset-classic').addEventListener('click',()=>setRules(cleanRules(PRESET)));
+$('#preset-none').addEventListener('click',()=>setRules({}));
+$('#undo').addEventListener('click',()=>{if(!undo.length)return;S.rules=cleanRules(JSON.parse(undo.pop()));savePrefs();render()});
+$('#vgrid').addEventListener('click',e=>{
+  const h=e.target.closest('.vh');if(h){V.open=V.open===h.dataset.v?null:h.dataset.v;renderRules();return}
+  const b=e.target.closest('[data-mode]');if(!b)return;
+  const v=b.dataset.v,k=b.dataset.mode;if(k===mode(v))return;
+  pushUndo();if(k==='no')delete S.rules[v];else if(k==='any')S.rules[v]='any';else S.rules[v]=[];
+  savePrefs();renderRules();
+});
+$('#vgrid').addEventListener('change',e=>{
+  const c=e.target.closest('[data-f]');if(!c)return;const v=c.dataset.v,f=c.dataset.f;
+  pushUndo();const a=Array.isArray(S.rules[v])?S.rules[v].filter(x=>x!==f):[];if(c.checked)a.push(f);
+  S.rules[v]=FKEYS.filter(x=>a.includes(x));savePrefs();renderRules();
+});
+$('#likes').addEventListener('input',e=>{S.likes=e.target.value.slice(0,500);savePrefs()});
+$('#avoid').addEventListener('input',e=>{S.avoid=e.target.value.slice(0,300);savePrefs()});
+$('#askmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.askMode=b.dataset.m;renderAsk()});
+$('#aqchips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#aq').value=b.dataset.q;runAsk('ideas')});
+$('#go-ideas').addEventListener('click',()=>runAsk('ideas'));
+$('#go-check').addEventListener('click',()=>runAsk('check'));
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+const lmsg=m=>{$('#lmsg').textContent=m};
+$('#addform').addEventListener('submit',e=>{e.preventDefault();const i=$('#addt'),t=i.value.trim();if(!t)return;addItems([{t,a:aisleOf(t)}]);i.value='';lmsg('Added '+t+'.');render()});
+$('#shoplist').addEventListener('change',e=>{const c=e.target.closest('[data-lid]');if(!c)return;const x=S.list[c.dataset.lid];if(!x)return;x.done=c.checked;put('lists/shop/'+x.id,x);render()});
+$('#shoplist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const x=S.list[b.dataset.del];removeItems([b.dataset.del]);if(x)lmsg('Removed '+x.t+'.');render()});
+$('#l-clear').addEventListener('click',()=>{const ids=Object.values(S.list).filter(x=>x.done).map(x=>x.id);removeItems(ids);lmsg(`Cleared ${ids.length} ticked ${ids.length===1?'item':'items'}.`);render()});
+$('#l-all').addEventListener('click',()=>{const ids=Object.keys(S.list);removeItems(ids);lmsg('Cleared the list. Undo brings it back.');render()});
+$('#l-undo').addEventListener('click',()=>{const b=lundo.pop();if(!b)return;for(const x of b){S.list[x.id]=x;put('lists/shop/'+x.id,x)}lmsg(`Put back ${b.length} ${b.length===1?'item':'items'}.`);render()});
+$('#l-copy').addEventListener('click',()=>{try{navigator.clipboard.writeText(listText()).then(()=>lmsg('Copied the list.'),()=>lmsg('Copying is blocked here.'))}catch{lmsg('Copying is blocked here.')}});
+$('#cq').addEventListener('input',e=>{V.cq=e.target.value;renderCatalog()});
+$('#ca').addEventListener('change',e=>{V.ca=e.target.value;renderCatalog()});
+$('#cfit').addEventListener('change',e=>{V.cfit=e.target.checked;renderCatalog()});
+$('#catalog').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const it=ITEMS.find(x=>x.id===b.dataset.add);if(!it)return;addItems([{t:it.n,a:it.a}]);lmsg('Added '+it.n+'.');render()});
+
+function fillFields(){const a=document.activeElement;if(a!==$('#likes'))$('#likes').value=S.likes;if(a!==$('#avoid'))$('#avoid').value=S.avoid}
+
+/* ---------- connect ---------- */
+const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
+async function connect(){
+  use('sample').then(s=>{AI=s||null;if(V.view==='ask')renderAsk()});
+  const[db,user]=await Promise.all([use('db'),use('user')]);
+  if(!db||!user){sync('Saved in this browser');return}
+  let uid=null;try{uid=await user.id()}catch{}
+  if(!uid){sync('Saved in this browser');return}
+  const base='data/users/'+uid;
+  sync('Loading your rules…');
+  let tm,p,l,ls;
+  try{[p,l,ls]=await Promise.race([Promise.all([db.doc(base+'/prefs').get(),db.collection(base+'/lists/saved').get(),db.collection(base+'/lists/shop').get()]),new Promise((_,j)=>{tm=setTimeout(()=>j(new Error('timeout')),10000)})])}
+  catch{sync('Couldn’t reach your account. Saving in this browser.');return}
+  finally{clearTimeout(tm)}
+  const fresh=x=>!(x&&x.metadata&&x.metadata.fromCache);
+  const hadLocal=Object.keys(S.rules).length||S.likes||S.avoid||Object.keys(S.fb).length;
+  const localSaved=Object.values(S.saved),localList=Object.values(S.list);
+  DB=db;BASE=base;
+  if(p.exists)applyPrefs(p.data()||{});else if(fresh(p)&&hadLocal)put('prefs',prefsDoc());
+  const docs=(l&&l.docs)||[];
+  if(docs.length){S.saved={};for(const d of docs){const c=cleanSaved(d.data());if(c)S.saved[c.id]=c}}
+  else if(fresh(l))for(const x of localSaved)put('lists/saved/'+x.id,storeSaved(x));
+  const sd=(ls&&ls.docs)||[];
+  if(sd.length){S.list={};for(const d of sd){const c=cleanItem(d.data());if(c)S.list[c.id]=c}}
+  else if(fresh(ls))for(const x of localList)put('lists/shop/'+x.id,x);
+  saveLocal();sync('Saved to your account');fillFields();render();
+}
+
+loadLocal();fillFields();show();connect();
+}
+</script>
+</body>
+</html>
