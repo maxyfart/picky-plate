@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Picky plate</title>
-<meta name="claude:search" content="A recipe finder and grocery list for picky eaters who skip most vegetables or only eat them in certain forms, such as blended, powdered or minced in. Set a rule for each vegetable, then browse recipes and common supermarket items marked as fitting, fitting with a swap, or not. Ask Claude for ideas or to rewrite a recipe, and build a shopping list by aisle with search links for Woolworths, Coles and Aldi.">
+<meta name="claude:search" content="A recipe finder and grocery helper for picky eaters who skip most vegetables or only eat them in certain forms, such as blended, powdered or minced in. Set a rule for each vegetable, then browse recipes, search real Australian supermarket products with their ingredient lists checked against your rules, and discover dishes from around the world that might suit you. Build a shopping list by aisle with search links for Woolworths, Coles and Aldi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -166,7 +166,31 @@ h3{font:600 20px/1.2 var(--d);margin:0 0 8px}
 .ci .rv{margin-top:0;padding-top:0}
 .ci .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:4px}
 .btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.hs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;max-width:860px}
+.hs input{flex:1 1 240px;font-size:18px;min-height:54px;border:0;border-radius:14px;padding:0 16px;color:#1f1613;background:#fff}
+.hs .btn{min-height:54px;padding:0 22px}
+.hero .ctl{margin:12px 0 0}
+.hero .seg{background:rgba(0,0,0,.2)}
+.hero .seg button{color:#fff}
+.hero .seg button[aria-pressed=true]{background:#fff;color:#b02c19}
+.hero .tg input{accent-color:var(--sun)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.pc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;align-items:start}
+.pimg{width:92px;height:92px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.pimg img{max-width:100%;max-height:100%;object-fit:contain}
+.pimg span{font-size:13px;color:#8a7d77;text-align:center;padding:4px}
+.pb{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.pn{font:600 18px/1.22 var(--d)}
+.pb details{font-size:14px;width:100%}
+.pb summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}
+.ingt{margin:4px 0 0;color:var(--mut);overflow-wrap:anywhere}
+mark{background:var(--midbg);color:var(--ink);border-radius:3px;padding:0 2px;font-weight:600}
+.vb.check{background:var(--midbg);color:var(--mid)}
+.vb.unknown{background:var(--soft);color:var(--mut)}
+.morewrap{display:flex;justify-content:center;margin:18px 0 8px}
+.foot a{color:inherit}
 @media(max-width:600px){.sync{flex-basis:100%;margin-left:0}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -175,6 +199,7 @@ h3{font:600 20px/1.2 var(--d);margin:0 0 8px}
   <p class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#f0d6cd" stroke-width="1.6"/><circle cx="20" cy="22.5" r="7.2" fill="#e0412f"/><ellipse cx="17.6" cy="20.3" rx="2" ry="1.3" fill="#f6836f"/><path d="M20 16.2c-1.2-2.6-3.6-3.4-5.6-2.8 1.6 1.4 3.4 2.3 5.6 2.8zm0 0c1.2-2.6 3.6-3.4 5.6-2.8-1.6 1.4-3.4 2.3-5.6 2.8zm0 0v-3.4" fill="#3e8e4e" stroke="#3e8e4e" stroke-width="1.2" stroke-linecap="round"/></svg>Picky plate</p>
   <nav id="nav" aria-label="Sections">
     <a href="#recipes" data-v="recipes">Recipes</a>
+    <a href="#food" data-v="food">Find food</a>
     <a href="#rules" data-v="rules">My veg rules</a>
     <a href="#shop" data-v="shop">Shopping <span id="shopn"></span></a>
     <a href="#ask" data-v="ask">Ask Claude</a>
@@ -190,6 +215,15 @@ h3{font:600 20px/1.2 var(--d);margin:0 0 8px}
       <h1 id="h-rec">Recipes that work for you</h1>
       <div id="mychips" class="chips"></div>
       <div id="bar" class="bar"></div>
+    </div>
+    <div data-p="food" hidden>
+      <h1>Find food you’ll actually eat</h1>
+      <p class="lede">Search real products from Australian supermarkets, live. Each one’s ingredient list is checked against your veg rules.</p>
+      <form class="hs" id="pform" role="search"><label class="sr" for="pq">Search products</label><input id="pq" type="search" placeholder="Try dumplings, pasta sauce, chips…" autocomplete="off" maxlength="80"><button class="btn sun">Search</button></form>
+      <div class="ctl">
+        <div class="seg" id="pstore" role="group" aria-label="Store"><button data-s="au" aria-pressed="true">Anywhere in Australia</button><button data-s="woolworths" aria-pressed="false">Woolworths</button><button data-s="coles" aria-pressed="false">Coles</button><button data-s="aldi" aria-pressed="false">Aldi</button></div>
+        <label class="tg"><input type="checkbox" id="pfit"> Only ones I eat</label>
+      </div>
     </div>
     <div data-p="rules" hidden>
       <h1>How do you eat your vegetables?</h1>
@@ -232,6 +266,20 @@ h3{font:600 20px/1.2 var(--d);margin:0 0 8px}
     <p class="count" id="count"></p>
     <div class="grid" id="list"></div>
     <p class="small foot">A built-in library of 44 home-cooking recipes. Recipes you save from Claude appear here too.</p>
+  </section>
+
+  <section data-p="food" hidden>
+    <div class="chips" id="pchips">
+      <button class="chip" data-q="chips">Chips and crisps</button><button class="chip" data-q="dumplings">Dumplings</button><button class="chip" data-q="frozen meal">Frozen meals</button><button class="chip" data-q="pie">Pies</button><button class="chip" data-q="pasta sauce">Pasta sauce</button><button class="chip" data-q="soup">Soup</button><button class="chip" data-q="dip">Dips</button><button class="chip" data-q="noodles">Noodles</button><button class="chip" data-q="curry">Curry</button><button class="chip" data-q="crackers">Crackers</button>
+    </div>
+    <p class="amsg" id="pmsg" role="status"></p>
+    <div class="pgrid" id="presults"></div>
+    <div class="morewrap"><button class="btn" id="pmore" hidden>Show more</button></div>
+    <h2 class="sh">Try something different</h2>
+    <p class="small">Dishes and snacks from around the world, checked against your rules. Some are a bit unusual, which is the point: the texture or form might be one you eat even if the dish is new.</p>
+    <div class="ctl"><label class="tg"><input type="checkbox" id="xfit" checked> Only ones that fit me</label><button class="btn sm" id="xshuf">Shuffle</button></div>
+    <div class="cat" id="explore"></div>
+    <p class="small foot">Product data comes live from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, a free database of packaged food that anyone can add to. It covers a lot of what Woolworths, Coles and Aldi sell, but not everything, and has no prices. The store filters only show products someone has tagged with that store, so they miss a lot. The veg check reads each ingredient list and guesses the form from the wording, so check the pack before you buy. Missing a product? Scan it with the Open Food Facts app and it shows up here for everyone. Product data © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License</a>. Not affiliated with Woolworths, Coles, Aldi or Open Food Facts.</p>
   </section>
 
   <section data-p="rules" hidden>
@@ -336,7 +384,7 @@ const VEG=[
 ['spinach','Spinach','#2c6a35',['spinach']],
 ['kale','Kale','#3f6c48',['kale']],
 ['lettuce','Lettuce and salad leaves','#9fcf67',['lettuce','romaine','salad leaves','arugula','rocket','mixed greens']],
-['cabbage','Cabbage','#a9c98c',['cabbage','coleslaw','sauerkraut','bok choy']],
+['cabbage','Cabbage','#a9c98c',['cabbage','coleslaw','sauerkraut','bok choy','wombok','napa']],
 ['zucchini','Zucchini','#4d8a3a',['zucchini','courgette']],
 ['eggplant','Eggplant','#5c3a72',['eggplant','aubergine']],
 ['mushroom','Mushroom','#a3876f',['mushroom']],
@@ -434,7 +482,7 @@ const STORES=[['Woolworths',q=>'https://www.woolworths.com.au/shop/search/produc
 const PRESET={onion:['powder','blended','minced','strained'],garlic:['powder','blended','minced','strained'],tomato:['blended'],squash:['blended'],carrot:['blended','strained'],celery:['blended','strained'],potato:'any'};
 
 /* ---------- state ---------- */
-const S={rules:{},likes:'',avoid:'',fb:{},saved:{},list:{}};
+const S={rules:{},likes:'',avoid:'',fb:{},saved:{},list:{},prods:{}};
 const V={view:'recipes',q:'',meal:'all',time:0,hasVeg:false,showNo:false,open:null,askMode:'ideas',ideas:[],cur:null,cq:'',ca:'all',cfit:false};
 const undo=[],lundo=[];
 let AI, DB=null, BASE=null, busy=false, JC=new Map();
@@ -465,10 +513,11 @@ const storeSaved=x=>x.r?{id:x.id,at:x.at,rj:JSON.stringify(x.r)}:{id:x.id,at:x.a
 const prefsDoc=()=>({rules:S.rules,likes:S.likes,avoid:S.avoid,fb:S.fb,v:1});
 function loadLocal(){
   try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){applyPrefs(o);for(const x of Array.isArray(o.saved)?o.saved:[]){const c=cleanSaved(x);if(c)S.saved[c.id]=c}
-    for(const x of Array.isArray(o.list)?o.list:[]){const c=cleanItem(x);if(c)S.list[c.id]=c}}}catch{}
+    for(const x of Array.isArray(o.list)?o.list:[]){const c=cleanItem(x);if(c)S.list[c.id]=c}
+    for(const x of Array.isArray(o.prods)?o.prods:[]){const c=cleanProd(x);if(c)S.prods[c.code]=c}}}catch{}
   try{const a=JSON.parse(localStorage.getItem(LSI)||'[]');if(Array.isArray(a))V.ideas=a.map(cleanRecipe).filter(Boolean).slice(0,24)}catch{}
 }
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({...prefsDoc(),saved:Object.values(S.saved).map(storeSaved),list:Object.values(S.list)}))}catch{}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({...prefsDoc(),saved:Object.values(S.saved).map(storeSaved),list:Object.values(S.list),prods:Object.values(S.prods)}))}catch{}}
 function saveIdeas(){try{localStorage.setItem(LSI,JSON.stringify(V.ideas))}catch{}}
 
 const sync=m=>{$('#sync').textContent=m};
@@ -526,7 +575,7 @@ function pool(){const m=new Map(BUILT.map(r=>[r.id,r]));for(const x of Object.va
 const library=()=>[...BUILT,...Object.values(S.saved).filter(x=>x.r).map(x=>x.r)];
 
 /* ---------- views ---------- */
-const VIEWS=['recipes','rules','shop','ask','saved'];
+const VIEWS=['recipes','food','rules','shop','ask','saved'];
 function show(){
   const h=location.hash.slice(1);V.view=VIEWS.includes(h)?h:'recipes';
   document.querySelectorAll('[data-p]').forEach(el=>{el.hidden=el.dataset.p!==V.view});
@@ -534,10 +583,12 @@ function show(){
   render();
 }
 function render(){
-  JC=new Map();
-  const n=Object.keys(S.saved).length;$('#savedn').textContent=n?'('+n+')':'';
+  JC=new Map();counts();
+  if(V.view==='recipes')renderRecipes();else if(V.view==='food')renderFood();else if(V.view==='rules')renderRules();else if(V.view==='shop')renderShop();else if(V.view==='ask')renderAsk();else renderSaved();
+}
+function counts(){
+  const n=Object.keys(S.saved).length+Object.keys(S.prods).length;$('#savedn').textContent=n?'('+n+')':'';
   const left=Object.values(S.list).filter(x=>!x.done).length;$('#shopn').textContent=left?'('+left+')':'';
-  if(V.view==='recipes')renderRecipes();else if(V.view==='rules')renderRules();else if(V.view==='shop')renderShop();else if(V.view==='ask')renderAsk();else renderSaved();
 }
 function renderRecipes(){
   const all=library().filter(r=>S.fb[r.id]!=='nope');
@@ -586,8 +637,9 @@ function renderSaved(){
   for(const[id,r]of P){const f=S.fb[id];if(f==='love')loved.push(r);else if(f==='nope')nope.push(r);else if(S.saved[id])kept.push(r)}
   const by=(a,b)=>((S.saved[b.id]||{}).at||0)-((S.saved[a.id]||{}).at||0);
   const sec=(t,a)=>a.length?`<h2 class="sh">${t}</h2><div class="grid">${a.sort(by).map(card).join('')}</div>`:'';
-  $('#savedlede').textContent=`${Object.keys(S.saved).length} saved, ${loved.length} loved. Open any recipe to save it or say how it went.`;
-  $('#savedlist').innerHTML=(sec('Loved',loved)+sec('Saved',kept)+sec('Not for me',nope))||'<div class="grid"><p class="empty">Nothing saved yet. Open a recipe and tap Save, or mark one Loved it after you cook it.</p></div>';
+  PJ.clear();const pr=Object.values(S.prods).sort((a,b)=>b.at-a.at);
+  $('#savedlede').textContent=`${Object.keys(S.saved).length} recipes saved, ${loved.length} loved, ${pr.length} products saved.`;
+  $('#savedlist').innerHTML=(sec('Loved',loved)+sec('Saved recipes',kept)+(pr.length?`<h2 class="sh">Saved products</h2><div class="pgrid">${pr.map(p=>pcard(p)).join('')}</div>`:'')+sec('Not for me',nope))||'<div class="grid"><p class="empty">Nothing saved yet. Open a recipe and tap Save, or save a product from Find food.</p></div>';
 }
 
 /* ---------- shopping ---------- */
@@ -662,6 +714,222 @@ function listText(){
   const L=Object.values(S.list).filter(x=>!x.done);
   return AISLES.map(([a,label])=>{const xs=L.filter(x=>x.a===a).sort((p,q)=>p.at-q.at);return xs.length?label+'\n'+xs.map(x=>'- '+x.t).join('\n'):''}).filter(Boolean).join('\n\n');
 }
+
+/* ---------- find food: live products ---------- */
+const IN_CLAUDE=!!window.claude;
+const SITE='https://maxyfart.github.io/picky-plate/';
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ING_AL=AL.filter(([a])=>!['pepper','maize','fries','hash brown','passata','marinara','pesto','salad leaves','mixed greens','legume','guacamole','coleslaw'].includes(a)).concat([['beetroot','beet'],['shiitake','mushroom']]).sort((p,q)=>q[0].length-p[0].length);
+const ING_MAP=Object.fromEntries(ING_AL);
+const ING_RE=new RegExp('\\b('+ING_AL.map(([a])=>reEsc(a)).join('|')+')(?:e?s)?\\b','g');
+const NEXT_SKIP=/^\s*(?:flour|starch|syrup|oil|meal|maltodextrin|solids|fibre|fiber|protein|lecithin|gum|sugar|bran|grits|fat|butter)\b/;
+const PREV_SKIP=/(?:cocoa|vanilla|coffee|soy|soya|carob|locust|lemon|cream of)\s*$/;
+const FRY_VEG=new Set(['potato','sweetpotato','beet','kale','zucchini','corn','squash','cauliflower','broccoli']);
+function ctxOf(t){
+  t=t.toLowerCase();
+  if(/\b(chips|crisps|fries|wedges|hash ?browns?|gems|rosti|scallops|crackers|puffs|twists|straws)\b/.test(t))return 'fried';
+  if(/\b(chunky|salsa|relish|chutney)\b/.test(t))return 'pieces';
+  if(/\b(soup|dip|puree|purée|paste|pesto|hummus|houmous|passata|ketchup|tomato sauce|gravy|dressing|mayo|mayonnaise|aioli|spread|stock|broth|smooth|baby food)\b/.test(t))return 'blended';
+  if(/\b(dumplings?|gyoza|wontons?|dim sims?|pies?|sausages?|rolls?|nuggets?|burgers?|patt(?:y|ies)|meatballs?|rissoles?|kievs?|schnitzels?|croquettes?|samosas?|pasties|pasty|empanadas?|ravioli|tortellini|bao|buns?)\b/.test(t))return 'minced';
+  return '';
+}
+function formOf(seg,par,ctx,v){
+  if(ctx==='fried'&&FRY_VEG.has(v))return 'fried';
+  if(/colou?r/.test(seg)||(v==='beet'&&/\bred\b/.test(seg)))return 'powder';
+  if(/powder|dried|dehydrated|granul|flake|\bdry\b|extract|flavou?r|seasoning|\bsalt\b|seeds?\b|\boil\b/.test(seg))return 'powder';
+  if(/paste|pur[eé]e|concentrate|juice|passata|sauce|pulp|mash|soup|pesto|cream|ketchup/.test(seg))return 'blended';
+  if(/fried|crisp|chips|tempura|batter/.test(seg))return 'fried';
+  if(/roast|grilled|chargrill|baked/.test(seg))return 'roasted';
+  if(/minced|grated|crushed|finely|shredded/.test(seg))return 'minced';
+  if(/diced|sliced|chopped|pieces|chunk|cube|\bcut\b|whole|halve|slices|floret|kernel|strip|segment/.test(seg))return 'pieces';
+  if(par){
+    if(/stock|broth|infusion/.test(par))return 'strained';
+    if(/seasoning|spice|flavou?r|powder|\brub\b|coating|crumb/.test(par))return 'powder';
+    if(/sauce|paste|pur[eé]e|soup|dressing|marinade|glaze|gravy|mayo|aioli|\bdip\b|pesto/.test(par))return 'blended';
+    if(/filling/.test(par))return 'minced';
+  }
+  if(ctx==='fried')return 'powder';
+  return ctx||'unknown';
+}
+function scan(txt,ctx){
+  const s=txt.toLowerCase(),out=[];let m;ING_RE.lastIndex=0;
+  while((m=ING_RE.exec(s))){
+    const i=m.index,e=i+m[0].length,v=ING_MAP[m[1]];
+    const after=s.slice(e,e+16),before=s.slice(Math.max(0,i-12),i);
+    if(!v||NEXT_SKIP.test(after)||PREV_SKIP.test(before))continue;
+    if(v==='herbs'&&(/ground\s*$/.test(before)||/^\s*(?:seeds?|powder)/.test(after)))continue;
+    let a=i;while(a>0&&!',;()[]'.includes(s[a-1]))a--;
+    let b=e;while(b<s.length&&!',;()[]'.includes(s[b]))b++;
+    let d=0,j=a-1,par='';
+    for(;j>=0;j--){const c=s[j];if(c===')'||c===']')d++;else if(c==='('||c==='['){if(!d)break;d--}}
+    if(j>=0){let k=j;while(k>0&&!',;()[]'.includes(s[k-1]))k--;par=s.slice(k,j)}
+    out.push({v,i,e,f:formOf(s.slice(a,b),par,ctx,v)});
+  }
+  return out;
+}
+const PJ=new Map();
+const GEN=/\b(?:mixed\s+)?(?:vegetables?|veggies?|veg)\b(?!\s*(?:oil|fat|gum|stock|extract|fibre|fiber|protein|powder|juice|concentrate|carbon|glycerine|margarine|shortening))/;
+function judgeProduct(p){
+  if(PJ.has(p.code))return PJ.get(p.code);
+  const h=(p.n+' '+p.ing).toLowerCase(),av=avoidWords().filter(w=>h.includes(w)||h.includes(stem(w)));
+  // Real lists have commas; a long run of words without one is usually a bad photo read of the label.
+  const junk=!!p.ing&&!/[,;]/.test(p.ing)&&p.ing.trim().split(/\s+/).length>5;
+  const byName=!p.ing||junk,src=byName?p.n:p.ing,ctx=ctxOf(p.n+' '+p.cats),hits=scan(src,ctx);
+  // The name says a vegetable the ingredient list never mentions: the list is probably wrong or incomplete.
+  const odd=byName?[]:scan(p.n,ctx).filter(x=>!hits.some(y=>y.v===x.v)).map(x=>({...x,f:'unknown'}));
+  let bad=0,chk=0;const seen=new Map();
+  for(const x of [...hits,...odd]){const m=mode(x.v),r=S.rules[x.v];
+    const st=m==='any'?'ok':m==='no'||!r.length?'bad':x.f==='unknown'?'chk':r.includes(x.f)?'ok':'bad';
+    if(st==='bad')bad++;else if(st==='chk')chk++;
+    const key=x.v+x.f;if(!seen.has(key))seen.set(key,[x.v,`${vname(x.v)} ${x.f==='unknown'?'(form unclear)':FM[x.f].s}`])}
+  const notes=[...seen.values()];if(av.length)notes.unshift([null,'Mentions '+av.join(', ')]);
+  const gm=src.toLowerCase().match(GEN),gen=!!gm&&!/^\s*[(\[]/.test(src.slice(gm.index+gm[0].length));
+  if(gen){chk++;notes.push([null,'Vegetables not named'])}
+  let k=bad||av.length?'no':chk?'check':'fits';
+  if(byName){if(k==='fits')k=hits.length?'check':'unknown';notes.push([null,junk?'Ingredient list looks garbled, so only the name was checked':hits.length||gen?'From the name only: no ingredient list yet':'No ingredient list yet'])}
+  else if(!hits.length&&!odd.length&&!gen&&!av.length)notes.push([null,'No vegetables found']);
+  if(odd.length)notes.push([null,'Name and ingredient list disagree']);
+  const j={k,hits:byName?[]:hits,notes};PJ.set(p.code,j);return j;
+}
+function hl(txt,hits){
+  if(txt.toLowerCase().length!==txt.length)return esc(txt);
+  let o='',p=0;for(const h of hits){if(h.i<p)continue;o+=esc(txt.slice(p,h.i))+'<mark>'+esc(txt.slice(h.i,h.e))+'</mark>';p=h.e}
+  return o+esc(txt.slice(p));
+}
+const brandName=b=>{b=String(b).replace(/^[a-z]{2}:/,'');return /[A-Z]/.test(b)?b:b.split('-').map(cap).join(' ')};
+function imgUrl(code,images){
+  const sel=images&&images.selected&&images.selected.front;if(!sel||!/^\d{4,14}$/.test(code))return '';
+  const lang=Object.keys(sel).find(l=>/^[a-z]{2}$/.test(l)&&Number.isInteger(sel[l]&&sel[l].rev));if(!lang)return '';
+  const c=code.length>8?code.padStart(13,'0'):code,path=code.length>8?c.slice(0,3)+'/'+c.slice(3,6)+'/'+c.slice(6,9)+'/'+c.slice(9):c;
+  return `https://images.openfoodfacts.org/images/products/${path}/front_${lang}.${sel[lang].rev}.200.jpg`;
+}
+function toProduct(h){
+  if(!h||typeof h.code!=='string')return null;
+  const n=txt(h.product_name_en,140)||txt(h.product_name,140);if(!n)return null;
+  const st=(Array.isArray(h.stores)?h.stores:[]).map(x=>String(x).toLowerCase()).filter(x=>['woolworths','coles','aldi'].includes(x));
+  return {code:h.code,n,b:(Array.isArray(h.brands)?h.brands:[]).slice(0,3).map(brandName).join(', ').slice(0,80),qty:txt(h.quantity,40),st:[...new Set(st)],
+    img:imgUrl(h.code,h.images),ing:(txt(h.ingredients_text_en,2000)||txt(h.ingredients_text,2000)),cats:(Array.isArray(h.categories)?h.categories:[]).join(' ').replace(/en:/g,'').replace(/-/g,' ').slice(0,300)};
+}
+const P={q:'',store:'au',page:0,items:[],more:false,busy:false,fit:false};
+const PR=new Map();
+const FIELDS='code,product_name,product_name_en,brands,stores,quantity,images,ingredients_text_en,ingredients_text,categories';
+async function offSearch(text,store,page){
+  const clean=text.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\b(?:AND|OR|NOT|TO)\b/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
+  const q=`${clean} countries:"en:australia"`+(store==='au'?'':` stores:${store}`);
+  const url=`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page=${page}&page_size=24&fields=${FIELDS}`;
+  let last;
+  for(let a=0;a<3;a++){
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
+    try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);
+      if(r.ok){const d=await r.json();return {hits:Array.isArray(d.hits)?d.hits:[],count:+d.count||0,pages:+d.page_count||0}}
+      last=new Error('The product database answered '+r.status+'.');if(r.status<500&&r.status!==429)break;
+    }catch(e){clearTimeout(t);last=e}
+    await new Promise(r=>setTimeout(r,1500*(a+1)));
+  }
+  throw last||new Error('No answer from the product database.');
+}
+async function runSearch(text,more){
+  const m=$('#pmsg');text=(text||'').trim();if(!text){m.textContent='Type something to search for.';return}
+  if(P.busy)return;
+  if(!more){P.q=text;P.page=0;P.items=[];$('#pq').value=text}
+  P.busy=true;$('#pmore').hidden=true;m.textContent=more?'Loading more…':`Searching for “${P.q}”…`;if(!more)$('#presults').innerHTML='';
+  try{
+    const r=await offSearch(P.q,P.store,P.page+1);P.page++;
+    for(const h of r.hits){const p=toProduct(h);if(p&&!P.items.some(x=>x.code===p.code)){PR.set(p.code,p);P.items.push(p)}}
+    P.more=P.page<r.pages;P.count=r.count;
+    m.textContent=r.count?'':`No products found for “${P.q}”. Try a simpler word, or another store.`;
+  }catch(e){
+    m.textContent=IN_CLAUDE?'Live product search only works on the website version of Picky plate, because pages inside Claude can’t reach other websites. Open it at '+SITE:'The product database didn’t answer. It gets busy at times, so try again in a moment.';
+  }finally{P.busy=false;renderResults()}
+}
+function pcard(p,saved){
+  const j=judgeProduct(p),lbl={fits:'Fits you',check:'Check the pack',no:'Not for you',unknown:'No ingredients listed'};
+  const term=(p.b.split(',')[0]+' '+p.n).trim().slice(0,70),sv=!!S.prods[p.code];
+  const stores=STORES.filter(([n])=>!p.st.length||p.st.includes(n.toLowerCase()));
+  return `<article class="pc"><div class="pimg">${p.img&&!IN_CLAUDE?`<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">`:'<span>No photo</span>'}</div><div class="pb">
+  <span class="vb ${j.k}">${lbl[j.k]}</span><b class="pn">${esc(p.n)}</b><span class="rm">${esc([p.b,p.qty].filter(Boolean).join(' · '))}</span>
+  <span class="rv">${j.notes.map(([v,t])=>`<span class="vi">${v?dot(v):''}${esc(t)}</span>`).join('')}</span>
+  ${p.ing?`<details><summary>Ingredients</summary><p class="ingt">${hl(p.ing,j.hits)}</p></details>`:''}
+  <span class="row"><button class="btn sm" data-pa="save" data-code="${esc(p.code)}" aria-pressed="${sv}">${sv?'Saved':'Save'}</button><button class="btn sm" data-pa="list" data-code="${esc(p.code)}">Add to list</button></span>
+  <span class="st">${stores.map(([n,f])=>`<a href="${esc(f(term))}" target="_blank" rel="noopener noreferrer" aria-label="Search ${n} for ${esc(p.n)}">${n}</a>`).join('')}<a href="https://world.openfoodfacts.org/product/${esc(p.code)}" target="_blank" rel="noopener noreferrer">Details</a></span>
+  </div></article>`;
+}
+const PORD={fits:0,check:1,unknown:2,no:3};
+function renderResults(){
+  PJ.clear();
+  const all=P.items.map(p=>[p,judgeProduct(p)]).sort((a,b)=>PORD[a[1].k]-PORD[b[1].k]);
+  const show=P.fit?all.filter(([,j])=>j.k==='fits'):all;
+  $('#presults').innerHTML=show.map(([p])=>pcard(p)).join('');
+  if(P.items.length){const f=all.filter(([,j])=>j.k==='fits').length;
+    $('#pmsg').textContent=`${P.count} products match “${P.q}”. ${f} of the ${all.length} loaded fit you`+(P.fit&&all.length>f?`, ${all.length-f} hidden.`:'.')}
+  $('#pmore').hidden=!P.more||P.busy;
+}
+function productToList(p){addItems([{t:p.n+(p.b?' ('+p.b.split(',')[0]+')':''),a:aisleOf(p.n+' '+p.cats,false)}])}
+function toggleProd(p){
+  if(S.prods[p.code]){delete S.prods[p.code];put('lists/prods/'+p.code,null)}
+  else{const x={code:p.code,n:p.n,b:p.b,qty:p.qty,st:p.st,img:p.img,ing:p.ing,cats:p.cats,at:Date.now()};S.prods[p.code]=x;put('lists/prods/'+p.code,x)}
+}
+function cleanProd(x){
+  if(!x||typeof x!=='object'||typeof x.code!=='string'||!/^\d{4,14}$/.test(x.code)||typeof x.n!=='string')return null;
+  const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  return {code:x.code,n:s(x.n,140),b:s(x.b,80),qty:s(x.qty,40),st:Array.isArray(x.st)?x.st.filter(t=>['woolworths','coles','aldi'].includes(t)):[],img:/^https:\/\/images\.openfoodfacts\.org\//.test(x.img)?x.img:'',ing:s(x.ing,2000),cats:s(x.cats,300),at:+x.at||0};
+}
+
+/* Dishes and snacks to try: [name, where from, what it is, veg spec, search term] */
+const EXPLORE=[
+['Onion bhaji','India','Shredded onion in a crisp, spiced chickpea batter.','onion:fried','bhaji'],
+['Pakora','India','Vegetables dipped in spiced batter and fried crisp.','potato:fried onion:fried spinach:fried','pakora'],
+['Samosa','India','Crisp pastry filled with spiced potato and peas.','potato:pieces peas:pieces onion:minced','samosa'],
+['Aloo tikki','India','Mashed potato patties, spiced and pan-fried crisp.','potato:fried onion:minced','potato patties'],
+['Butter paneer','India','Mild cheese cubes in a smooth tomato and cream sauce.','tomato:blended onion:blended garlic:blended','paneer'],
+['Korokke','Japan','Panko-crumbed potato croquettes with a little mince.','potato:fried onion:minced','croquettes'],
+['Katsu curry','Japan','Crumbed chicken with a smooth, sweet, mild curry sauce.','onion:blended carrot:blended','katsu'],
+['Gyoza','Japan','Dumplings steamed and pan-fried for a crunchy base.','cabbage:minced onion:minced garlic:minced','gyoza'],
+['Takoyaki','Japan','Crisp-shelled batter balls with octopus inside.','onion:minced cabbage:minced','takoyaki'],
+['Okonomiyaki','Japan','A savoury pancake with shredded cabbage and sweet sauce.','cabbage:minced onion:minced','okonomiyaki'],
+['Mochi','Japan','Chewy rice dough wrapped around ice cream.','','mochi'],
+['Tempura','Japan','Feather-light battered and fried vegetables and prawns.','sweetpotato:fried zucchini:fried broccoli:fried','tempura'],
+['Char siu bao','China','Fluffy steamed buns with sticky barbecue pork.','onion:minced','bao'],
+['Prawn crackers','Southeast Asia','Puffy, crunchy crackers that melt on the tongue.','','prawn crackers'],
+['Tteokbokki','Korea','Chewy rice cakes in a sweet and spicy smooth chilli sauce.','chili:blended garlic:minced','tteokbokki'],
+['Korean fried chicken','Korea','Double-fried crunchy chicken with a sticky glaze.','garlic:minced chili:blended','korean chicken'],
+['Laksa','Malaysia','Coconut curry noodle soup made from a blended spice paste.','onion:blended chili:blended garlic:blended','laksa'],
+['Satay','Southeast Asia','Grilled skewers with a smooth peanut sauce.','onion:blended garlic:blended','satay'],
+['Rendang','Indonesia','Beef slow-cooked until tender in a rich, blended spice paste.','onion:blended garlic:blended chili:blended','rendang'],
+['Massaman curry','Thailand','A mild, sweet peanut curry with soft potato.','onion:blended potato:pieces','massaman'],
+['Arancini','Italy','Crumbed, fried risotto balls with melted cheese inside.','onion:minced','arancini'],
+['Gnocchi','Italy','Soft little dumplings made from mashed potato.','potato:blended','gnocchi'],
+['Polenta chips','Italy','Cornmeal set, cut into sticks and fried crisp.','','polenta'],
+['Pierogi','Poland','Dumplings filled with mashed potato and cheese.','potato:blended onion:minced','pierogi'],
+['Latkes','Eastern Europe','Grated potato pancakes, fried until lacy and crisp.','potato:fried onion:minced','rosti'],
+['Pão de queijo','Brazil','Chewy, puffy cheese bread balls.','','cheese bread'],
+['Empanadas','Argentina','Golden pastry pockets of spiced beef.','onion:minced','empanada'],
+['Churros','Spain','Fried dough sticks rolled in cinnamon sugar.','','churros'],
+['Patatas bravas','Spain','Crisp fried potato cubes with a smooth spicy tomato sauce.','potato:fried tomato:blended','potato bites'],
+['Halloumi','Cyprus','Squeaky, salty cheese that you fry or grill until golden.','','halloumi'],
+['Spanakopita','Greece','Flaky filo pie with spinach and feta.','spinach:minced onion:minced','spinach feta'],
+['Falafel','Middle East','Crisp fried patties of blended chickpeas and herbs.','beans:fried onion:minced herbs:minced','falafel'],
+['Shawarma','Middle East','Spiced chicken wrapped up with smooth garlic sauce.','garlic:blended','shawarma'],
+['Birria tacos','Mexico','Beef slow-cooked in a smooth chilli broth, crisped in a tortilla.','chili:blended onion:blended tomato:blended','birria'],
+['Poutine','Canada','Chips smothered in gravy and squeaky cheese curds.','potato:fried onion:powder','gravy'],
+['Potato scallops','Australia','Thick potato slices in batter, fried. A fish and chip shop classic.','potato:fried','potato scallops'],
+['Dim sims','Australia','Pork and cabbage dumplings, steamed or deep-fried.','cabbage:minced onion:minced','dim sim'],
+['Pumpkin scones','Australia','Soft scones made golden with mashed pumpkin.','squash:blended','scones'],
+['Carrot cake','Everywhere','Spiced cake where the grated carrot disappears into the crumb.','carrot:minced','carrot cake'],
+['Lamingtons','Australia','Sponge squares dipped in chocolate and coconut.','','lamingtons'],
+['Pork crackling','Everywhere','Puffed, crunchy roasted pork skin.','','pork crackling'],
+['Biltong','South Africa','Air-dried, spiced strips of beef.','','biltong'],
+['Seaweed snacks','Korea','Paper-thin roasted sheets, salty and crisp.','','seaweed snack'],
+['Corn ribs','Everywhere','Corn cobs cut into strips and roasted until they curl.','corn:roasted','corn cobs'],
+['Cauliflower bites','Everywhere','Florets crumbed or battered and baked crisp.','cauliflower:roasted','cauliflower bites']
+].map(([n,o,d,v,q],i)=>({id:'x'+i,n,o,d,q,v:v?v.split(' ').map(s=>s.split(':')):[]}));
+let XORD=EXPLORE.map((x,i)=>i);
+function renderExplore(){
+  const fit=$('#xfit').checked,lbl={fits:'Fits you',tweak:'Some ways',no:'Not for you'};
+  const rows=XORD.map(i=>EXPLORE[i]).map(x=>[x,judgeItem(x)]).filter(([,j])=>!fit||j.k==='fits');
+  $('#explore').innerHTML=rows.map(([x,j])=>`<div class="ci"><span class="vb ${j.k}">${lbl[j.k]}</span><b>${esc(x.n)}</b><span class="rm">${esc(x.o)}</span><span>${esc(x.d)}</span><span class="rv">${j.notes.map(([v,t])=>`<span class="vi">${v?dot(v):''}${esc(t)}</span>`).join('')}</span><span class="row">${IN_CLAUDE?'':`<button class="btn sm" data-find="${x.id}">Find it in stores</button>`}${IN_CLAUDE&&AI?`<button class="btn sm" data-askx="${x.id}">Ask Claude for a recipe</button>`:''}</span>${IN_CLAUDE?links(x.q):''}</div>`).join('')||'<p class="empty">None of these fit your rules yet. Untick the box to see them all, or loosen a rule or two.</p>';
+}
+function renderFood(){renderResults();renderExplore()}
 
 /* ---------- recipe dialog ---------- */
 const dlg=$('#dlg');
@@ -850,6 +1118,27 @@ $('#l-copy').addEventListener('click',()=>{try{navigator.clipboard.writeText(lis
 $('#cq').addEventListener('input',e=>{V.cq=e.target.value;renderCatalog()});
 $('#ca').addEventListener('change',e=>{V.ca=e.target.value;renderCatalog()});
 $('#cfit').addEventListener('change',e=>{V.cfit=e.target.checked;renderCatalog()});
+$('#pform').addEventListener('submit',e=>{e.preventDefault();runSearch($('#pq').value)});
+$('#pchips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)runSearch(b.dataset.q)});
+$('#pstore').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;P.store=b.dataset.s;document.querySelectorAll('#pstore button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(P.q)runSearch(P.q)});
+$('#pfit').addEventListener('change',e=>{P.fit=e.target.checked;renderResults()});
+$('#pmore').addEventListener('click',()=>runSearch(P.q,true));
+function prodAction(e){
+  const b=e.target.closest('[data-pa]');if(!b)return;const code=b.dataset.code,p=PR.get(code)||S.prods[code];if(!p)return;
+  if(b.dataset.pa==='save'){toggleProd(p);const sv=!!S.prods[code];b.setAttribute('aria-pressed',sv);b.textContent=sv?'Saved':'Save';if(V.view==='saved')render()}
+  else{productToList(p);b.textContent='Added';b.disabled=true;counts()}
+}
+$('#presults').addEventListener('click',prodAction);
+$('#savedlist').addEventListener('click',prodAction);
+$('#explore').addEventListener('click',e=>{
+  const f=e.target.closest('[data-find]'),a=e.target.closest('[data-askx]');
+  const x=EXPLORE.find(d=>d.id===(f||a||{dataset:{}}).dataset[f?'find':'askx']);if(!x)return;
+  if(f){runSearch(x.q);$('#pmsg').scrollIntoView({block:'start',behavior:'smooth'})}
+  else{$('#aq').value=`A recipe for ${x.n} (${x.d.toLowerCase()}) made so it fits my rules`;V.askMode='ideas';location.hash='ask';runAsk('ideas')}
+});
+$('#xfit').addEventListener('change',renderExplore);
+$('#xshuf').addEventListener('click',()=>{for(let i=XORD.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[XORD[i],XORD[j]]=[XORD[j],XORD[i]]}renderExplore()});
+if(!IN_CLAUDE){const a=document.querySelector('#nav a[data-v=ask]');if(a)a.hidden=true}
 $('#catalog').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const it=ITEMS.find(x=>x.id===b.dataset.add);if(!it)return;addItems([{t:it.n,a:it.a}]);lmsg('Added '+it.n+'.');render()});
 
 function fillFields(){const a=document.activeElement;if(a!==$('#likes'))$('#likes').value=S.likes;if(a!==$('#avoid'))$('#avoid').value=S.avoid}
@@ -857,20 +1146,20 @@ function fillFields(){const a=document.activeElement;if(a!==$('#likes'))$('#like
 /* ---------- connect ---------- */
 const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
 async function connect(){
-  use('sample').then(s=>{AI=s||null;if(V.view==='ask')renderAsk()});
+  use('sample').then(s=>{AI=s||null;if(V.view==='ask')renderAsk();if(V.view==='food')renderExplore()});
   const[db,user]=await Promise.all([use('db'),use('user')]);
   if(!db||!user){sync('Saved in this browser');return}
   let uid=null;try{uid=await user.id()}catch{}
   if(!uid){sync('Saved in this browser');return}
   const base='data/users/'+uid;
   sync('Loading your rules…');
-  let tm,p,l,ls;
-  try{[p,l,ls]=await Promise.race([Promise.all([db.doc(base+'/prefs').get(),db.collection(base+'/lists/saved').get(),db.collection(base+'/lists/shop').get()]),new Promise((_,j)=>{tm=setTimeout(()=>j(new Error('timeout')),10000)})])}
+  let tm,p,l,ls,lp;
+  try{[p,l,ls,lp]=await Promise.race([Promise.all([db.doc(base+'/prefs').get(),db.collection(base+'/lists/saved').get(),db.collection(base+'/lists/shop').get(),db.collection(base+'/lists/prods').get()]),new Promise((_,j)=>{tm=setTimeout(()=>j(new Error('timeout')),10000)})])}
   catch{sync('Couldn’t reach your account. Saving in this browser.');return}
   finally{clearTimeout(tm)}
   const fresh=x=>!(x&&x.metadata&&x.metadata.fromCache);
   const hadLocal=Object.keys(S.rules).length||S.likes||S.avoid||Object.keys(S.fb).length;
-  const localSaved=Object.values(S.saved),localList=Object.values(S.list);
+  const localSaved=Object.values(S.saved),localList=Object.values(S.list),localProds=Object.values(S.prods);
   DB=db;BASE=base;
   if(p.exists)applyPrefs(p.data()||{});else if(fresh(p)&&hadLocal)put('prefs',prefsDoc());
   const docs=(l&&l.docs)||[];
@@ -879,6 +1168,9 @@ async function connect(){
   const sd=(ls&&ls.docs)||[];
   if(sd.length){S.list={};for(const d of sd){const c=cleanItem(d.data());if(c)S.list[c.id]=c}}
   else if(fresh(ls))for(const x of localList)put('lists/shop/'+x.id,x);
+  const pd=(lp&&lp.docs)||[];
+  if(pd.length){S.prods={};for(const d of pd){const c=cleanProd(d.data());if(c)S.prods[c.code]=c}}
+  else if(fresh(lp))for(const x of localProds)put('lists/prods/'+x.code,x);
   saveLocal();sync('Saved to your account');fillFields();render();
 }
 
